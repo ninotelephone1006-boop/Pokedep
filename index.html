@@ -107,7 +107,7 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
         <button class="cta ghost" id="close-camera">Annuler</button>
       </div>
     </div>
-    <div class="step" id="s-proc"><div class="spin"></div><b id="proctx">Détourage en cours…</b><p class="hint">La première fois, le modèle se télécharge (quelques dizaines de Mo), ensuite c'est rapide.</p></div>
+    <div class="step" id="s-proc"><div class="spin"></div><b id="proctx">Détourage en cours…</b><p class="hint">Le modèle se prépare pendant le cadrage. Au premier usage, son téléchargement peut prendre un peu de temps.</p></div>
     <div class="step" id="s-name">
       <div class="big"><img id="prev" alt=""></div>
       <input class="txt" id="nm" maxlength="40" placeholder="Nom ou description (ex. pot de fleurs, Henri)" autocomplete="off">
@@ -170,6 +170,8 @@ try{if(cfgReady){const ref=new URL(cfg.SUPABASE_URL).hostname.split('.')[0];
     if(k&&/^sb-.*-code-verifier$/.test(k)&&k!==`sb-${ref}-auth-token-code-verifier`)localStorage.removeItem(k)}}}catch(_){}
 const sb=cfgReady?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const IMGLY='https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
+const CUTOUT_CONFIG={model:'isnet_quint8',output:{format:'image/png'}};
+let cutoutModulePromise=null,cutoutAssetsPromise=null;
 const TIERS=[null,{n:'Commun',c:'#8e8e93'},{n:'Peu commun',c:'#30b455'},{n:'Rare',c:'#0a84ff'},{n:'Épique',c:'#bf5af2'},{n:'Légendaire',c:'#ff9f0a'}];
 let me=null,profile=null,items=[],byId=new Map(),mine=[],scan=null,verdict=null,cameraStream=null;
 
@@ -291,13 +293,26 @@ if(sb)sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>start(s),0));
 })();
 
 /* ---------- détourage + optimisation ---------- */
+function loadCutoutModule(){
+  if(!cutoutModulePromise)cutoutModulePromise=import(IMGLY);
+  return cutoutModulePromise;
+}
+function warmCutout(){
+  if(!cutoutAssetsPromise)cutoutAssetsPromise=loadCutoutModule().then(({preload})=>preload(CUTOUT_CONFIG)).catch(err=>{
+    cutoutAssetsPromise=null;console.warn('Préchargement du modèle de détourage échoué',err);
+  });
+  return cutoutAssetsPromise;
+}
 async function cutout(file){
   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
   const k=Math.min(1,1024/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
   c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
-  const {removeBackground}=await import(IMGLY);
-  const png=await removeBackground(jpg,{model:'isnet_quint8',output:{format:'image/png'}});
+  if(!jpg)throw new Error('image illisible');
+  const {removeBackground}=await loadCutoutModule();
+  // Le téléchargement du modèle a lieu pendant le cadrage; en cas d'échec, removeBackground réessaiera.
+  await warmCutout();
+  const png=await removeBackground(jpg,CUTOUT_CONFIG);
   return trim(png);
 }
 async function trim(png){
@@ -386,6 +401,8 @@ $('#open-camera').onclick=async()=>{
     catch(_){cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
     if(cur!=='scan'){stopCamera();return}
     const video=$('#camera');video.srcObject=cameraStream;show('s-camera');await video.play();
+    // Charge le modèle pendant le cadrage pour éviter l'attente après la prise de vue.
+    void warmCutout();
   }catch(err){
     stopCamera();
     const message=err.name==='NotAllowedError'?'Autorise l’accès à la caméra dans les réglages du navigateur.':err.name==='NotFoundError'?'Aucune caméra n’a été détectée.':'Impossible d’ouvrir la caméra. Vérifie les autorisations et réessaie.';

@@ -93,7 +93,7 @@ La caméra et OAuth exigent HTTPS ou `localhost`.
 Les quotas évoluent : vérifie les pages de tarifs avant de grossir.
 - **Supabase (free)** : environ 500 Mo de base, 1 Go de stockage, quelques Go de bande passante par mois, et **mise en pause du projet après environ une semaine d'inactivité** (réactivation en un clic). À 15-50 Ko par image, 1 Go représente des dizaines de milliers d'images.
 - **Gemini (gratuit)** : quotas par minute et par jour limités. En cas d'erreur 429, l'app bascule automatiquement sur le mode de secours.
-- **Premier détourage** : le modèle (quelques dizaines de Mo) se télécharge une fois, puis reste en cache du navigateur. Prévois le Wi-Fi.
+- **Détourage plus réactif** : dès que tu ouvres la caméra, l'application précharge le modèle léger en arrière-plan pendant le cadrage. La première utilisation nécessite toujours le téléchargement (quelques dizaines de Mo) ; ensuite, les fichiers restent en cache du navigateur. Prévois le Wi-Fi.
 - Le bucket refuse les fichiers de plus de 300 Ko, et seules les images WebP/PNG sont acceptées. Safari ancien peut exporter en PNG (plus lourd) à la place de WebP : l'app le gère.
 - L'app charge jusqu'à 2000 entrées d'un coup ; au-delà, ajoute une pagination (`.range()`).
 - Les images ne sont pas supprimées du Storage si une entrée disparaît : nettoie-les occasionnellement.
