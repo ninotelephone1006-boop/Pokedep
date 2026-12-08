@@ -95,12 +95,13 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
   <section class="tab" id="t-scan">
     <div class="step on" id="s-start">
       <button class="snap" id="open-camera" aria-label="Ouvrir l’appareil photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-      <b style="font-size:20px">Photographie un objet</b>
+      <b style="font-size:20px">Photographie un objet ou une personne</b>
       <p class="hint">La photo doit être prise maintenant avec l’appareil. L’import depuis la galerie n’est pas disponible.</p>
+      <p class="hint">Les découvertes sont publiques. Demande l’accord de la personne avant de la photographier.</p>
     </div>
     <div class="step" id="s-camera">
       <div class="camera-frame"><video id="camera" autoplay muted playsinline aria-label="Aperçu de l’appareil photo"></video></div>
-      <p class="hint">Cadre l’objet puis prends la photo.</p>
+      <p class="hint">Cadre l’objet ou la personne puis prends la photo.</p>
       <div class="camera-actions">
         <button class="cta" id="take-photo">Prendre la photo</button>
         <button class="cta ghost" id="close-camera">Annuler</button>
@@ -109,7 +110,7 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
     <div class="step" id="s-proc"><div class="spin"></div><b id="proctx">Détourage en cours…</b><p class="hint">La première fois, le modèle se télécharge (quelques dizaines de Mo), ensuite c'est rapide.</p></div>
     <div class="step" id="s-name">
       <div class="big"><img id="prev" alt=""></div>
-      <input class="txt" id="nm" maxlength="40" placeholder="Comment s'appelle cet objet ?" autocomplete="off">
+      <input class="txt" id="nm" maxlength="40" placeholder="Nom ou description (ex. pot de fleurs, Henri)" autocomplete="off">
       <button class="cta" id="go">Analyser</button>
       <button class="cta ghost" data-reset>Recommencer</button>
     </div>
@@ -140,7 +141,7 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
 <div class="sheet on" id="login">
   <div class="big" style="width:140px"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23e5484d'/%3E%3Cpath d='M10 50h80' stroke='%23000' stroke-width='6'/%3E%3Cpath d='M10 50a40 40 0 0 0 80 0z' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23fff' stroke='%23000' stroke-width='6'/%3E%3C/svg%3E"></div>
   <h1>Objetdex</h1>
-  <p class="hint" id="loginmsg" style="margin-bottom:28px">Scanne les objets qui t'entourent, complète le Pokédex de tout le monde.</p>
+  <p class="hint" id="loginmsg" style="margin-bottom:28px">Scanne ce qui t’entoure, complète le Pokédex de tout le monde.</p>
   <button class="cta" id="glogin" style="max-width:320px">Continuer avec Google</button>
   <div id="setup" style="display:none;width:100%;max-width:320px">
     <input class="txt" id="setupurl" placeholder="https://xxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -197,7 +198,7 @@ function go(t){
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $$('[data-close]').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('on'));
 
-/* ---------- affichage d'un objet (sans carte) ---------- */
+/* ---------- affichage d'une entrée du Pokédex (sans carte) ---------- */
 function dex(it,name,img,i){
   const t=TIERS[lvl(it)];
   return `<figure class="dx" style="--d:${Math.min(i,12)*45}ms" data-id="${it.id}" data-img="${esc(img)}" data-name="${esc(name)}">
@@ -222,9 +223,9 @@ async function loadAll(){
   items=a.data||[];byId=new Map(items.map(i=>[i.id,i]));mine=b.data||[];render();
 }
 function render(){
-  $('#pubcount').textContent=`${items.length} objet${items.length>1?'s':''} dans le Pokédex`;
-  $('#pub').innerHTML=items.length?items.map((it,i)=>dex(it,it.name,it.image_url,i)).join(''):'<p class="empty" style="grid-column:1/-1">Le Pokédex est vide.<br>Scanne le premier objet !</p>';
-  $('#minecount').textContent=`${mine.length} objet${mine.length>1?'s':''} dans ta collection`;
+  $('#pubcount').textContent=`${items.length} entrée${items.length>1?'s':''} dans le Pokédex`;
+  $('#pub').innerHTML=items.length?items.map((it,i)=>dex(it,it.name,it.image_url,i)).join(''):'<p class="empty" style="grid-column:1/-1">Le Pokédex est vide.<br>Scanne la première découverte !</p>';
+  $('#minecount').textContent=`${mine.length} entrée${mine.length>1?'s':''} dans ta collection`;
   $('#mine').innerHTML=mine.length?mine.map((m,i)=>dex(byId.get(m.item_id),m.custom_name,m.image_url,i)).join(''):'<p class="empty" style="grid-column:1/-1">Ta collection est vide.<br>Va dans Scanner.</p>';
   bindDex($('#pub'));bindDex($('#mine'));
 }
@@ -304,7 +305,7 @@ async function trim(png){
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);
   const d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0)throw new Error('aucun objet détecté');
+  if(x1<0)throw new Error('aucun sujet détecté');
   const m=Math.round(Math.max(x1-x0,y1-y0)*.04);
   x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(c.width-1,x1+m);y1=Math.min(c.height-1,y1+m);
   const w=x1-x0+1,h=y1-y0+1,k=Math.min(1,512/Math.max(w,h)),o=document.createElement('canvas');
@@ -321,16 +322,47 @@ async function dhash(url){
   return h;
 }
 const ham=(a,b)=>{let n=0;for(let i=0;i<16;i++){let v=parseInt(a[i],16)^parseInt(b[i],16);while(v){n+=v&1;v>>=1}}return n};
+function editDistance(a,b){
+  const x=norm(a),y=norm(b);
+  if(Math.abs(x.length-y.length)>1)return 2;
+  let prev=Array.from({length:y.length+1},(_,i)=>i);
+  for(let i=1;i<=x.length;i++){
+    const row=[i];
+    for(let j=1;j<=y.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));
+    prev=row;
+  }
+  return prev[y.length];
+}
+function correlatedPersonName(a,b){
+  const x=norm(a),y=norm(b);
+  return !!x&&!!y&&(x===y||(Math.min(x.length,y.length)>=4&&Math.abs(x.length-y.length)<=1&&editDistance(x,y)===1));
+}
+function uniquePersonMatch(name){
+  const matches=items.filter(i=>correlatedPersonName(name,i.name));
+  return matches.length===1?matches[0]:null;
+}
+function safeBaseName(value,fallback){
+  const s=String(value??'').trim().replace(/\s+/g,' ');
+  return s&&s.length<=40?s:fallback;
+}
 
-/* ---------- IA (Gemini) : rareté + détection de doublon ---------- */
+/* ---------- IA (Gemini) : nom de base, rareté + détection de doublon ---------- */
 async function askGemini(name,cand){
   if(!CONFIG.GEMINI_API_KEY)return null;
   const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(scan.blob)});
-  const list=items.slice(-400).map(i=>`${i.number}:${i.name}`).join(', ')||'(vide)';
-  const prompt=`Tu arbitres un Pokédex d'objets réels. Le joueur a photographié un objet et l'a nommé « ${name} ».
-Objets déjà présents (numéro:nom) : ${list}.
-Candidats visuellement proches : ${cand.map(i=>`${i.number}:${i.name}`).join(', ')||'aucun'}.
-Réponds uniquement en JSON : {"match_number": numéro de l'objet existant qui est le même type d'objet (même nature, pas forcément la même marque), sinon null, "base_rarity": entier de 1 à 5 selon la rareté de cet objet dans la vraie vie (1 = ultra courant comme un stylo ou une fourchette, 3 = peu répandu, 5 = exceptionnel, antique ou de collection), "reason": une phrase}.`;
+  const list=items.slice(-400).map(i=>({number:i.number,name:i.name}));
+  const candidates=cand.map(i=>({number:i.number,name:i.name}));
+  const prompt=`Tu arbitres un Pokédex partagé de choses réelles. La photo montre un sujet nommé ou décrit par le joueur : ${JSON.stringify(name)}.
+Entrées existantes du Pokédex (JSON numéro/nom) : ${JSON.stringify(list)}.
+Candidats proches selon l'empreinte de l'image (JSON numéro/nom) : ${JSON.stringify(candidates)}.
+
+Règles de nommage et de rapprochement :
+- Classe le sujet comme "object" (objet matériel) ou "person" (personne).
+- Pour un objet, choisis un nom de base français, court, générique et naturel qui décrit son type, sans marque, couleur, propriétaire ni commentaire. Exemple : si la photo montre un pot pour plante, le nom de base est "pot de fleurs", même si le joueur l'a appelé autrement. Réutilise le nom d'une entrée existante si elle représente le même type d'objet.
+- Pour une personne, n'invente pas et ne corrige pas son nom : laisse "base_name" à null sauf si le nom saisi correspond sans ambiguïté à une entrée par son nom exact ou une coquille d'une lettre (par exemple "Henrie" pour l'entrée "Henri"). En cas de rapprochement, utilise le nom exact de l'entrée existante et son numéro. Ne rapproche jamais deux personnes à partir du seul visage.
+- Si plusieurs entrées peuvent correspondre ou si tu hésites, "match_number" vaut null. Les candidats proches ne sont que des indices et ne suffisent pas, à eux seuls, pour fusionner deux personnes.
+- Estime la rareté de base d'un objet matériel de 1 à 5 selon sa rareté dans la vraie vie. Pour une personne, utilise 1.
+Réponds uniquement avec un JSON conforme à cette forme : {"entity_type":"object","base_name":"pot de fleurs","match_number":null,"base_rarity":1}. Pour une personne sans rapprochement, mets "base_name":null et "match_number":null.`;
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.GEMINI_MODEL}:generateContent`,{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CONFIG.GEMINI_API_KEY},
     body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:scan.blob.type,data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
@@ -377,20 +409,49 @@ $('#take-photo').onclick=async()=>{
 };
 window.addEventListener('pagehide',stopCamera);
 $('#go').onclick=async()=>{
-  const name=$('#nm').value.trim();if(!name)return toast('Donne un nom à l\'objet');
+  const name=$('#nm').value.trim();if(!name)return toast('Donne un nom ou une description.');
   show('s-proc');$('#proctx').textContent='Analyse en cours…';
   const n=norm(name),cand=items.filter(i=>norm(i.name)===n||ham(i.hash,scan.hash)<=8);
   let ai=null;try{ai=await askGemini(name,cand)}catch(e){console.warn(e)}
-  let match=ai?.match_number?items.find(i=>i.number===ai.match_number):null;
-  match=match||cand.find(i=>norm(i.name)===n)||(!ai?cand.find(i=>ham(i.hash,scan.hash)<=6):null)||null;
-  const rarity=match?match.base_rarity:Math.min(5,Math.max(1,Math.round(ai?.base_rarity||2)));
+  const entityType=ai?.entity_type==='person'||ai?.entity_type==='object'?ai.entity_type:'unknown';
+  const aiNumber=Number(ai?.match_number);
+  const proposedMatch=Number.isInteger(aiNumber)?items.find(i=>i.number===aiNumber)||null:null;
+  let match=null,baseName=name;
+  if(entityType==='person'){
+    // Pour les personnes, on ne fusionne que sur un nom identique ou une coquille simple,
+    // et seulement si une unique entrée du Pokédex correspond.
+    match=uniquePersonMatch(name);
+    baseName=match?.name||name;
+  }else if(entityType==='object'){
+    const suggestedName=safeBaseName(ai?.base_name,name);
+    match=proposedMatch;
+    if(!match){
+      const sameName=items.filter(i=>norm(i.name)===norm(suggestedName));
+      if(sameName.length===1)match=sameName[0];
+    }
+    baseName=match?.name||suggestedName;
+  }else{
+    match=proposedMatch;
+    if(!match){
+      const sameName=items.filter(i=>norm(i.name)===n);
+      if(sameName.length===1)match=sameName[0];
+    }
+    if(!match&&!ai)match=cand.find(i=>ham(i.hash,scan.hash)<=6)||null;
+    baseName=match?.name||name;
+  }
+  const rarity=match?match.base_rarity:Math.min(5,Math.max(1,Math.round(ai?.base_rarity||(entityType==='person'?1:2))));
   if(match&&mine.some(m=>m.item_id===match.id)){toast(`Tu as déjà ${pad(match.number)} !`);return reset()}
-  verdict={name,match,rarity};
+  const customName=entityType==='person'&&match?match.name:name;
+  verdict={baseName,customName,match,rarity,entityType};
   const t=TIERS[match?lvl(match):rarity];
+  const aliasNote=entityType==='object'&&norm(name)!==norm(baseName)
+    ?`<p class="hint">Nom de base choisi par l’IA. Ta collection gardera « ${esc(name)} ».</p>`
+    :entityType==='person'&&match&&norm(name)!==norm(baseName)
+      ?`<p class="hint">Nom rapproché avec « ${esc(baseName)} ».</p>`:'';
   $('#rimg').src=scan.url;
   $('#rtxt').innerHTML=match
-    ?`<h2 style="margin:0">${pad(match.number)}</h2><b style="font-size:24px">${esc(name)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Déjà pris ! Découvert à l'origine par @${esc(match.discoverer||'?')}</p>`
-    :`<h2 style="margin:0">#${String(items.length?Math.max(...items.map(i=>i.number))+1:1).padStart(3,'0')}</h2><b style="font-size:24px">${esc(name)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Nouveau ! Tu es le premier à le découvrir.</p>`;
+    ?`<h2 style="margin:0">${pad(match.number)}</h2><b style="font-size:24px">${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Déjà dans le Pokédex ! Découvert à l'origine par @${esc(match.discoverer||'?')}</p>${aliasNote}`
+    :`<h2 style="margin:0">#${String(items.length?Math.max(...items.map(i=>i.number))+1:1).padStart(3,'0')}</h2><b style="font-size:24px">${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Nouveau ! Tu es le premier à le découvrir.</p>${aliasNote}`;
   show('s-res');
 };
 $('#save').onclick=async()=>{
@@ -401,7 +462,7 @@ $('#save').onclick=async()=>{
     const up=await sb.storage.from('cutouts').upload(path,scan.blob,{contentType:scan.blob.type,cacheControl:'31536000'});
     if(up.error)throw up.error;
     const url=sb.storage.from('cutouts').getPublicUrl(path).data.publicUrl;
-    const {data,error}=await sb.rpc('add_discovery',{p_name:verdict.name,p_rarity:verdict.rarity,p_hash:scan.hash,p_image:url,p_item:verdict.match?.id??null});
+    const {data,error}=await sb.rpc('add_discovery',{p_name:verdict.customName,p_rarity:verdict.rarity,p_hash:scan.hash,p_image:url,p_item:verdict.match?.id??null,p_base_name:verdict.baseName});
     if(error)throw error;
     await loadAll();toast(data.is_new?`Nouveau : ${pad(data.number)} !`:`Ajouté : ${pad(data.number)}`);reset();go('mine');
   }catch(e){toast('Échec : '+(e.message||e))}

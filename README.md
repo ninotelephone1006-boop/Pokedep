@@ -1,23 +1,25 @@
 # Objetdex — le Pokédex d'objets réels
 
-Application web mobile 100 % statique (HTML/CSS/JS) : tu photographies un objet, il est détouré dans ton navigateur, nommé par toi, évalué par une IA, puis ajouté à un Pokédex **partagé** entre tous les joueurs.
+Application web mobile 100 % statique (HTML/CSS/JS) : tu photographies un objet ou une personne, l'image est détourée dans ton navigateur, puis le sujet est nommé et ajouté à un Pokédex **partagé** entre tous les joueurs.
 
 ## Fonctionnement
 
 | Onglet | Rôle |
 |---|---|
-| **Public** | Tous les objets uniques, avec leur numéro global `#001`, `#002`… |
-| **Ma collection** | Les objets que tu as scannés (avec ta propre image et ton propre nom) |
-| **Scanner** | Photo → détourage → nom libre → analyse IA → ajout |
+| **Public** | Toutes les entrées uniques, avec leur numéro global `#001`, `#002`… |
+| **Ma collection** | Les entrées que tu as scannées (avec ta propre image et ton propre nom) |
+| **Scanner** | Photo → détourage → nom ou description → analyse IA → ajout |
 | **Classement** | Joueurs triés par score (somme des niveaux de rareté), avec découvertes, « premières » et objets rares |
 
+**Nommage.** Pour un objet matériel, Gemini choisit un nom de base générique et court à partir de la photo (par exemple « pot de fleurs »), puis le réutilise pour les objets du même type. Le nom saisi par le joueur reste visible dans sa collection. Pour une personne, l'IA n'invente pas de nom : sans rapprochement, elle conserve celui saisi. Si une seule entrée a un nom identique ou une coquille d'une lettre (par exemple « Henrie » → « Henri »), elle réutilise le nom et le numéro existants. Le rapprochement s'appuie sur le nom, pas sur une comparaison de visages.
+
 **Doublons.** À l'analyse, l'app combine :
-1. un filtre local rapide (nom normalisé identique, ou empreinte visuelle dHash proche) ;
-2. une vérification Gemini qui reçoit la photo, le nom, la liste des objets existants et les candidats.
+1. un filtre local rapide (nom normalisé identique, ou empreinte visuelle dHash proche en mode de secours) ;
+2. une vérification Gemini qui reçoit la photo, le nom, la liste des entrées existantes et les candidats visuellement proches.
 
-Si l'objet existe, tu reçois le **même numéro** et la mention « Découvert à l'origine par @Pseudo ». Sinon, un nouveau numéro est attribué côté serveur (séquence PostgreSQL, donc sans collision).
+Pour les objets, deux photos du même type (même nature, pas forcément la même marque) rejoignent la même entrée. Si le sujet existe déjà, tu reçois le **même numéro** et la mention « Découvert à l'origine par @Pseudo ». Sinon, un nouveau numéro est attribué côté serveur (séquence PostgreSQL, donc sans collision).
 
-**Rareté.** Gemini donne une rareté de base de 1 à 5 selon la nature réelle de l'objet. La rareté affichée diminue ensuite d'un cran à chaque doublement du nombre de joueurs qui l'ont (1 joueur : 0, 2-3 : −1, 4-7 : −2, etc.), jamais sous 1. Ce calcul est fait par une règle déterministe (vue SQL + JS), donc gratuit et sans appel IA supplémentaire. Niveaux : Commun, Peu commun, Rare, Épique, Légendaire.
+**Rareté.** Gemini donne une rareté de base de 1 à 5 selon la nature réelle de l'objet (1 pour une personne). La rareté affichée diminue ensuite d'un cran à chaque doublement du nombre de joueurs qui l'ont (1 joueur : 0, 2-3 : −1, 4-7 : −2, etc.), jamais sous 1. Ce calcul est fait par une règle déterministe (vue SQL + JS), donc gratuit et sans appel IA supplémentaire. Niveaux : Commun, Peu commun, Rare, Épique, Légendaire.
 
 **Optimisation d'image (dans le navigateur, avant envoi).**
 photo réduite à 1024 px → détourage (`@imgly/background-removal`, modèle ONNX tournant en local) → rognage des zones transparentes avec 4 % de marge → redimensionnement à 512 px max (proportions conservées, jamais d'agrandissement) → export **WebP avec transparence, qualité 0.82**. Poids typique : 15 à 50 Ko.
@@ -29,17 +31,18 @@ Navigateur (GitHub Pages, fichiers statiques)
  ├─ Supabase Auth (Google OAuth)
  ├─ Supabase Postgres (tables, vues, RLS, fonction add_discovery)
  ├─ Supabase Storage (bucket public « cutouts », WebP)
- ├─ Gemini API (palier gratuit) : rareté + vérification de doublon
+ ├─ Gemini API (palier gratuit) : classification, nom de base, rareté + vérification de doublon
  └─ Détourage local (WASM/ONNX via CDN jsDelivr)
 ```
 
-Fichiers : `index.html` (toute l'app), `config.js` (clés), `schema.sql` (base), `README.md`.
+Fichiers : `index.html` (toute l'app), `config.js` (clés), `schema.sql` (base neuve), `migrations/` (mises à jour de la base), `README.md`.
 
 ## Configuration pas à pas
 
 ### 1. Supabase
 1. Crée un compte sur supabase.com puis un projet gratuit.
 2. **SQL Editor** → colle tout `schema.sql` → *Run*.
+   - Si ta base Objetdex existe déjà, ne relance pas le schéma complet : exécute plutôt `migrations/20261208_canonical_names.sql` dans le SQL Editor avant de publier cette version. Cette migration met à jour la fonction d'ajout sans toucher aux données existantes.
 3. **Project Settings → API** : copie *Project URL* et la clé publique (*anon* ou `sb_publishable_…`)
    dans `config.js` (les deux champs `SUPABASE_URL` et `SUPABASE_ANON_KEY`).
 
@@ -92,8 +95,8 @@ Les quotas évoluent : vérifie les pages de tarifs avant de grossir.
 - **Gemini (gratuit)** : quotas par minute et par jour limités. En cas d'erreur 429, l'app bascule automatiquement sur le mode de secours.
 - **Premier détourage** : le modèle (quelques dizaines de Mo) se télécharge une fois, puis reste en cache du navigateur. Prévois le Wi-Fi.
 - Le bucket refuse les fichiers de plus de 300 Ko, et seules les images WebP/PNG sont acceptées. Safari ancien peut exporter en PNG (plus lourd) à la place de WebP : l'app le gère.
-- L'app charge jusqu'à 2000 objets d'un coup ; au-delà, ajoute une pagination (`.range()`).
-- Les images ne sont pas supprimées du Storage si un objet disparaît : nettoie-les occasionnellement.
+- L'app charge jusqu'à 2000 entrées d'un coup ; au-delà, ajoute une pagination (`.range()`).
+- Les images ne sont pas supprimées du Storage si une entrée disparaît : nettoie-les occasionnellement.
 - **Triche** : la rareté de base est envoyée par le client. Pour un jeu compétitif, déplace l'appel IA dans une Edge Function qui appelle `add_discovery` elle-même.
 
 ## Pistes d'évolution
