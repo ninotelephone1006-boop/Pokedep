@@ -40,17 +40,30 @@ Fichiers : `index.html` (toute l'app), `config.js` (clés), `schema.sql` (base),
 ### 1. Supabase
 1. Crée un compte sur supabase.com puis un projet gratuit.
 2. **SQL Editor** → colle tout `schema.sql` → *Run*.
-3. **Project Settings → API** : copie *Project URL* et la clé *anon public* dans `config.js`.
+3. **Project Settings → API** : copie *Project URL* et la clé publique (*anon* ou `sb_publishable_…`)
+   dans `config.js` (les deux champs `SUPABASE_URL` et `SUPABASE_ANON_KEY`).
 
 ### 2. Google Auth
 1. Console Google Cloud → crée un projet → **APIs & Services → OAuth consent screen** (type *External*, ajoute ton email).
 2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
-   - *Authorized redirect URIs* : `https://VOTRE-PROJET.supabase.co/auth/v1/callback`
+   - *Authorized redirect URIs* : `https://TON-PROJET.supabase.co/auth/v1/callback`
+     (remplace `TON-PROJET` par la référence réelle de ton projet, **pas** `votre-projet`)
 3. Copie *Client ID* et *Client secret*.
 4. Supabase → **Authentication → Providers → Google** : active, colle les deux valeurs, sauvegarde.
-5. Supabase → **Authentication → URL Configuration** :
-   - *Site URL* : `https://TON-PSEUDO.github.io/objetdex/`
-   - *Redirect URLs* : la même URL, plus `http://localhost:8000/` pour tester.
+5. Supabase → **Authentication → URL Configuration** — c'est ici que se règle la boucle « revient à `votre-projet.supabase.co` » :
+   - *Site URL* : `https://TON-PSEUDO.github.io/Pokedep/`
+   - *Redirect URLs* : `https://TON-PSEUDO.github.io/Pokedep/`, `https://TON-PSEUDO.github.io/Pokedep/index.html`,
+     `http://localhost:8000/` et `http://localhost:8000/index.html` pour tester.
+   - L'URL de retour envoyée par l'app doit correspondre **exactement** à une de ces lignes.
+     Par défaut l'app renvoie `https://TON-PSEUDO.github.io/Pokedep/` (le `index.html` est retiré),
+     ou la valeur de `AUTH_REDIRECT` dans `config.js` si elle est renseignée.
+
+> **Symptôme « ça renvoie à `votre-projet.supabase.co/auth/v1/authorize?provider=google…` »**
+> L'app utilisait encore le modèle de `config.js` (URL `https://VOTRE-PROJET.supabase.co`) ou une
+> ancienne version en cache. Corrigé : l'app n'accepte plus d'URL de ce type, affiche un écran
+> « Configuration Supabase manquante » pour la saisir une fois, et ignore les sessions enregistrées
+> sous une autre adresse de projet. Les clés `SUPABASE_URL` / `SUPABASE_ANON_KEY` doivent être
+> celles de **ton** projet (Project Settings → API).
 
 ### 3. Clé IA (Gemini)
 1. Sur Google AI Studio, crée une clé API gratuite et colle-la dans `config.js`. Vérifie que le modèle de `GEMINI_MODEL` est encore proposé dans le palier gratuit.
@@ -66,9 +79,11 @@ python3 -m http.server 8000   # puis http://localhost:8000
 La caméra et OAuth exigent HTTPS ou `localhost`.
 
 ### 5. Publication sur GitHub Pages
-1. Crée un dépôt `objetdex` et pousse les 4 fichiers à la racine (`config.js` inclus).
+1. Crée un dépôt (par exemple `Pokedep`) et pousse les 4 fichiers à la racine (`config.js` inclus).
 2. **Settings → Pages** → *Deploy from a branch* → `main` / `/ (root)`.
-3. Ouvre `https://TON-PSEUDO.github.io/objetdex/`, puis « Ajouter à l'écran d'accueil » sur mobile.
+3. Ouvre `https://TON-PSEUDO.github.io/NOM-DU-DEPOT/`, puis « Ajouter à l'écran d'accueil » sur mobile.
+4. Après une modification de `config.js`, force le rechargement (ou attends une minute) :
+   GitHub Pages met la version en cache : le lien `config.js?v=3` de `index.html` contourne ce cache (incrémente le numéro si besoin).
 
 ## Limites et astuces pour rester gratuit
 
