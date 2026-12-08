@@ -51,7 +51,7 @@ create trigger on_auth_user_created after insert on auth.users
 
 -- 3) Ajout atomique d'une découverte (numéro attribué côté serveur) -
 create function public.add_discovery(
-  p_name text, p_rarity int, p_hash text, p_image text, p_item uuid default null
+  p_name text, p_rarity int, p_hash text, p_image text, p_item uuid default null, p_base_name text default null
 ) returns json language plpgsql security definer set search_path = public as $$
 declare
   v_uid uuid := auth.uid();
@@ -63,7 +63,7 @@ begin
   if p_item is not null then select * into v_item from public.items where id = p_item; end if;
   if v_item.id is null then
     insert into public.items (name, base_rarity, hash, image_url, discoverer)
-    values (left(trim(p_name),40), greatest(1,least(5,p_rarity)), p_hash, p_image, v_uid)
+    values (left(trim(coalesce(nullif(trim(p_base_name),''),p_name)),40), greatest(1,least(5,p_rarity)), p_hash, p_image, v_uid)
     returning * into v_item;
     v_new := true;
   end if;
@@ -74,8 +74,8 @@ begin
   return json_build_object('item_id', v_item.id, 'number', v_item.number,
                            'is_new', v_new, 'already_owned', v_rows = 0);
 end $$;
-revoke all on function public.add_discovery from public, anon;
-grant execute on function public.add_discovery to authenticated;
+revoke all on function public.add_discovery(text, integer, text, text, uuid, text) from public, anon;
+grant execute on function public.add_discovery(text, integer, text, text, uuid, text) to authenticated;
 
 -- 4) Vues : rareté dynamique = rareté IA - floor(log2(nb de joueurs))
 create view public.items_public as
