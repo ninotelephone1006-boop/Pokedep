@@ -1,0 +1,85 @@
+# Objetdex — le Pokédex d'objets réels
+
+Application web mobile 100 % statique (HTML/CSS/JS) : tu photographies un objet, il est détouré dans ton navigateur, nommé par toi, évalué par une IA, puis ajouté à un Pokédex **partagé** entre tous les joueurs.
+
+## Fonctionnement
+
+| Onglet | Rôle |
+|---|---|
+| **Public** | Tous les objets uniques, avec leur numéro global `#001`, `#002`… |
+| **Ma collection** | Les objets que tu as scannés (avec ta propre image et ton propre nom) |
+| **Scanner** | Photo → détourage → nom libre → analyse IA → ajout |
+| **Classement** | Joueurs triés par score (somme des niveaux de rareté), avec découvertes, « premières » et objets rares |
+
+**Doublons.** À l'analyse, l'app combine :
+1. un filtre local rapide (nom normalisé identique, ou empreinte visuelle dHash proche) ;
+2. une vérification Gemini qui reçoit la photo, le nom, la liste des objets existants et les candidats.
+
+Si l'objet existe, tu reçois le **même numéro** et la mention « Découvert à l'origine par @Pseudo ». Sinon, un nouveau numéro est attribué côté serveur (séquence PostgreSQL, donc sans collision).
+
+**Rareté.** Gemini donne une rareté de base de 1 à 5 selon la nature réelle de l'objet. La rareté affichée diminue ensuite d'un cran à chaque doublement du nombre de joueurs qui l'ont (1 joueur : 0, 2-3 : −1, 4-7 : −2, etc.), jamais sous 1. Ce calcul est fait par une règle déterministe (vue SQL + JS), donc gratuit et sans appel IA supplémentaire. Niveaux : Commun, Peu commun, Rare, Épique, Légendaire.
+
+**Optimisation d'image (dans le navigateur, avant envoi).**
+photo réduite à 1024 px → détourage (`@imgly/background-removal`, modèle ONNX tournant en local) → rognage des zones transparentes avec 4 % de marge → redimensionnement à 512 px max (proportions conservées, jamais d'agrandissement) → export **WebP avec transparence, qualité 0.82**. Poids typique : 15 à 50 Ko.
+
+## Architecture gratuite
+
+```
+Navigateur (GitHub Pages, fichiers statiques)
+ ├─ Supabase Auth (Google OAuth)
+ ├─ Supabase Postgres (tables, vues, RLS, fonction add_discovery)
+ ├─ Supabase Storage (bucket public « cutouts », WebP)
+ ├─ Gemini API (palier gratuit) : rareté + vérification de doublon
+ └─ Détourage local (WASM/ONNX via CDN jsDelivr)
+```
+
+Fichiers : `index.html` (toute l'app), `config.js` (clés), `schema.sql` (base), `README.md`.
+
+## Configuration pas à pas
+
+### 1. Supabase
+1. Crée un compte sur supabase.com puis un projet gratuit.
+2. **SQL Editor** → colle tout `schema.sql` → *Run*.
+3. **Project Settings → API** : copie *Project URL* et la clé *anon public* dans `config.js`.
+
+### 2. Google Auth
+1. Console Google Cloud → crée un projet → **APIs & Services → OAuth consent screen** (type *External*, ajoute ton email).
+2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
+   - *Authorized redirect URIs* : `https://VOTRE-PROJET.supabase.co/auth/v1/callback`
+3. Copie *Client ID* et *Client secret*.
+4. Supabase → **Authentication → Providers → Google** : active, colle les deux valeurs, sauvegarde.
+5. Supabase → **Authentication → URL Configuration** :
+   - *Site URL* : `https://TON-PSEUDO.github.io/objetdex/`
+   - *Redirect URLs* : la même URL, plus `http://localhost:8000/` pour tester.
+
+### 3. Clé IA (Gemini)
+1. Sur Google AI Studio, crée une clé API gratuite et colle-la dans `config.js`. Vérifie que le modèle de `GEMINI_MODEL` est encore proposé dans le palier gratuit.
+2. **Restreins la clé** (Google Cloud Console → Credentials → ta clé → *Application restrictions* → *Websites*) à `https://TON-PSEUDO.github.io/*`, et limite-la à l'API *Generative Language*.
+3. Sans clé (`""`), l'app fonctionne en mode dégradé : doublons par nom/empreinte, rareté fixée à 2.
+
+> La clé est visible dans le code source du site : la restriction par référent limite l'abus, sans l'empêcher totalement. Pour une protection complète, déplace l'appel dans une **Supabase Edge Function** (la clé reste en secret côté serveur) et remplace `askGemini` par `sb.functions.invoke(...)`.
+
+### 4. Test local
+```bash
+python3 -m http.server 8000   # puis http://localhost:8000
+```
+La caméra et OAuth exigent HTTPS ou `localhost`.
+
+### 5. Publication sur GitHub Pages
+1. Crée un dépôt `objetdex` et pousse les 4 fichiers à la racine (`config.js` inclus).
+2. **Settings → Pages** → *Deploy from a branch* → `main` / `/ (root)`.
+3. Ouvre `https://TON-PSEUDO.github.io/objetdex/`, puis « Ajouter à l'écran d'accueil » sur mobile.
+
+## Limites et astuces pour rester gratuit
+
+Les quotas évoluent : vérifie les pages de tarifs avant de grossir.
+- **Supabase (free)** : environ 500 Mo de base, 1 Go de stockage, quelques Go de bande passante par mois, et **mise en pause du projet après environ une semaine d'inactivité** (réactivation en un clic). À 15-50 Ko par image, 1 Go représente des dizaines de milliers d'images.
+- **Gemini (gratuit)** : quotas par minute et par jour limités. En cas d'erreur 429, l'app bascule automatiquement sur le mode de secours.
+- **Premier détourage** : le modèle (quelques dizaines de Mo) se télécharge une fois, puis reste en cache du navigateur. Prévois le Wi-Fi.
+- Le bucket refuse les fichiers de plus de 300 Ko, et seules les images WebP/PNG sont acceptées. Safari ancien peut exporter en PNG (plus lourd) à la place de WebP : l'app le gère.
+- L'app charge jusqu'à 2000 objets d'un coup ; au-delà, ajoute une pagination (`.range()`).
+- Les images ne sont pas supprimées du Storage si un objet disparaît : nettoie-les occasionnellement.
+- **Triche** : la rareté de base est envoyée par le client. Pour un jeu compétitif, déplace l'appel IA dans une Edge Function qui appelle `add_discovery` elle-même.
+
+## Pistes d'évolution
+Pagination et recherche, mode hors ligne (service worker), badges, signalement d'images inappropriées, modération.
