@@ -1,4 +1,4 @@
-# Objetdex — le Pokédex d'objets réels
+# SigmaDex — le Pokédex d'objets réels
 
 Application web mobile 100 % statique (HTML/CSS/JS) : tu photographies un objet ou une personne, l'image est détourée dans ton navigateur, puis le sujet est nommé et ajouté à un Pokédex **partagé** entre tous les joueurs.
 
@@ -35,14 +35,14 @@ Navigateur (GitHub Pages, fichiers statiques)
  └─ Détourage local (WASM/ONNX via CDN jsDelivr)
 ```
 
-Fichiers : `index.html` (toute l'app), `config.js` (clés), `schema.sql` (base neuve), `migrations/` (mises à jour de la base), `README.md`.
+Fichiers : `index.html` (structure), `styles.css` (interface), `app.js` (logique), `assets/sigmadex-logo.png` (logo), `config.js` (clés), `schema.sql` (base neuve), `migrations/` (mises à jour de la base), `README.md`.
 
 ## Configuration pas à pas
 
 ### 1. Supabase
 1. Crée un compte sur supabase.com puis un projet gratuit.
 2. **SQL Editor** → colle tout `schema.sql` → *Run*.
-   - Si ta base Objetdex existe déjà, ne relance pas le schéma complet : exécute plutôt `migrations/20261208_canonical_names.sql` dans le SQL Editor avant de publier cette version. Cette migration met à jour la fonction d'ajout sans toucher aux données existantes.
+   - Si ta base SigmaDex existe déjà, ne relance pas le schéma complet : exécute plutôt `migrations/20261208_canonical_names.sql` dans le SQL Editor avant de publier cette version. Cette migration met à jour la fonction d'ajout sans toucher aux données existantes.
 3. **Project Settings → API** : copie *Project URL* et la clé publique (*anon* ou `sb_publishable_…`)
    dans `config.js` (les deux champs `SUPABASE_URL` et `SUPABASE_ANON_KEY`).
 

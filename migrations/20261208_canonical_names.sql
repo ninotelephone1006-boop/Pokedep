@@ -1,4 +1,4 @@
--- Apply this once to an existing Objetdex project before deploying the updated app.
+-- Apply this once to an existing SigmaDex project before deploying the updated app.
 -- It separates the AI-chosen public base name from each player's collection label.
 begin;
 
