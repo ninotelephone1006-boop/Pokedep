@@ -129,16 +129,34 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
 <div class="sheet on" id="login">
   <div class="big" style="width:140px"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23e5484d'/%3E%3Cpath d='M10 50h80' stroke='%23000' stroke-width='6'/%3E%3Cpath d='M10 50a40 40 0 0 0 80 0z' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23fff' stroke='%23000' stroke-width='6'/%3E%3C/svg%3E"></div>
   <h1>Objetdex</h1>
-  <p class="hint" style="margin-bottom:28px">Scanne les objets qui t'entourent, complète le Pokédex de tout le monde.</p>
+  <p class="hint" id="loginmsg" style="margin-bottom:28px">Scanne les objets qui t'entourent, complète le Pokédex de tout le monde.</p>
   <button class="cta" id="glogin" style="max-width:320px">Continuer avec Google</button>
+  <div id="setup" style="display:none;width:100%;max-width:320px">
+    <input class="txt" id="setupurl" placeholder="https://xxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input class="txt" id="setupkey" placeholder="clé anon / publishable" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="cta" id="setupsave">Enregistrer</button>
+    <p class="hint" style="margin:10px auto 0">Adresse du projet Supabase et clé publique, à trouver dans Supabase → Project Settings → API.</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+// Lit la config : d'abord config.js, sinon le réglage saisi une fois dans le navigateur.
+// Une URL du type https://VOTRE-PROJET.supabase.co n'est jamais utilisée.
+const cfgOk=c=>/^https?:\/\/[^\s]+$/i.test(c.SUPABASE_URL||'')&&!/votre-projet|your-project/i.test(c.SUPABASE_URL)&&!!c.SUPABASE_ANON_KEY&&!/VOTRE_CLE/i.test(c.SUPABASE_ANON_KEY);
+const cfg={...CONFIG};
+try{if(!cfgOk(cfg)){const s=JSON.parse(localStorage.getItem('pokedexCfg')||'{}');if(s.url)cfg.SUPABASE_URL=s.url;if(s.key)cfg.SUPABASE_ANON_KEY=s.key}}catch(_){}
+const cfgReady=cfgOk(cfg);
+// Sessions enregistrées sous une AUTRE adresse de projet (ancienne config) : on les oublie,
+// sinon l'app reste bloquée sur un jeton qui n'est pas le bon.
+try{if(cfgReady){const ref=new URL(cfg.SUPABASE_URL).hostname.split('.')[0];
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);
+    if(k&&/^sb-.*-auth-token$/.test(k)&&k!==`sb-${ref}-auth-token`)localStorage.removeItem(k);
+    if(k&&/^sb-.*-code-verifier$/.test(k)&&k!==`sb-${ref}-auth-token-code-verifier`)localStorage.removeItem(k)}}}catch(_){}
+const sb=cfgReady?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const IMGLY='https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
 const TIERS=[null,{n:'Commun',c:'#8e8e93'},{n:'Peu commun',c:'#30b455'},{n:'Rare',c:'#0a84ff'},{n:'Épique',c:'#bf5af2'},{n:'Légendaire',c:'#ff9f0a'}];
 let me=null,profile=null,items=[],byId=new Map(),mine=[],scan=null,verdict=null;
@@ -185,6 +203,7 @@ function bindDex(root){root.querySelectorAll('.dx').forEach(f=>f.onclick=()=>{
 
 /* ---------- chargement des données ---------- */
 async function loadAll(){
+  if(!sb)return;
   const [a,b]=await Promise.all([
     sb.from('items_public').select('*').order('number').limit(2000),
     sb.from('discoveries').select('item_id,custom_name,image_url,created_at').eq('user_id',me.id).order('created_at',{ascending:false})]);
@@ -198,6 +217,7 @@ function render(){
   bindDex($('#pub'));bindDex($('#mine'));
 }
 async function loadRank(){
+  if(!sb){$('#rank').innerHTML='<p class="empty">Supabase non configuré : renseigne l\'adresse du projet.</p>';return}
   const {data}=await sb.from('leaderboard').select('*').limit(100);
   $('#rank').innerHTML=(data||[]).map((p,i)=>`<div class="row ${p.id===me.id?'me':''}" style="--d:${i*40}ms">
     <div class="rk">${i+1}</div><img class="av" src="${esc(p.avatar_url||'')}" alt="" onerror="this.style.visibility='hidden'">
@@ -206,10 +226,36 @@ async function loadRank(){
 }
 
 /* ---------- authentification ---------- */
-$('#glogin').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-$('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+// Redirection OAuth : doit correspondre EXACTEMENT à une « Redirect URL » déclarée dans
+// Supabase → Authentication → URL Configuration (ex. https://pseudo.github.io/Pokedep/).
+// location.pathname contient index.html à la racine du depot : on le retire pour retomber
+// sur le chemin autorise, quel que soit le lien utilise pour ouvrir l'app.
+function authUrl(){
+  return CONFIG.AUTH_REDIRECT || location.origin+location.pathname.replace(/index\.html?$/i,'');
+}
+if(!cfgReady){
+  $('#loginmsg').textContent='Configuration Supabase manquante : renseigne ton projet une seule fois ci-dessous.';
+  $('#glogin').style.display='none';
+  $('#setup').style.display='block';
+  try{const s=JSON.parse(localStorage.getItem('pokedexCfg')||'{}');$('#setupurl').value=s.url||'';$('#setupkey').value=s.key||''}catch(_){}
+  $('#setupsave').onclick=()=>{
+    const url=($('#setupurl').value.trim()||'').replace(/\/+$/,''),key=$('#setupkey').value.trim();
+    if(!/^https?:\/\/[^\s/]+$/i.test(url))return toast('Adresse invalide (ex. https://xxxxx.supabase.co)');
+    if(key.length<20)return toast('Clé publique invalide');
+    localStorage.setItem('pokedexCfg',JSON.stringify({url,key}));location.reload();
+  };
+}
+$('#glogin').onclick=async e=>{
+  e.preventDefault();
+  if(!sb)return toast('Supabase non configuré : renseigne le projet ci-dessus.');
+  const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:authUrl(),skipBrowserRedirect:true}});
+  if(r.error)return toast('Connexion impossible : '+r.error.message);
+  location.assign(r.data.url);
+};
+$('#logout').onclick=async()=>{await sb?.auth.signOut();location.reload()};
 $('#me').onclick=()=>{$('#pseudo').value=profile?.pseudo||'';$('#prof').classList.add('on')};
 $('#psave').onclick=async()=>{
+  if(!sb)return toast('Supabase non configuré.');
   const p=$('#pseudo').value.trim().replace(/^@/,'');
   if(!/^[A-Za-z0-9_]{3,20}$/.test(p))return toast('3 à 20 caractères : lettres, chiffres, _');
   const {error}=await sb.from('profiles').update({pseudo:p}).eq('id',me.id);
@@ -224,7 +270,12 @@ async function start(session){
   $('#me').innerHTML=profile?.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="">`:'👤';
   $('#login').classList.remove('on');await loadAll();
 }
-sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>start(s),0));
+if(sb)sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>start(s),0));
+// Retour de Google : lit l'erreur éventuelle dans l'URL (#error=...&error_description=...).
+(()=>{const q=new URLSearchParams((location.hash||'').replace(/^#\??/,'')+'&'+(location.search||'').replace(/^\?/,''));
+  const d=q.get('error_description')||q.get('error');
+  if(d){$('#login').classList.add('on');setTimeout(()=>toast(decodeURIComponent(d.replace(/\+/g,' '))),300)}
+})();
 
 /* ---------- détourage + optimisation ---------- */
 async function cutout(file){
@@ -303,6 +354,7 @@ $('#go').onclick=async()=>{
   show('s-res');
 };
 $('#save').onclick=async()=>{
+  if(!sb)return toast('Supabase non configuré.');
   const btn=$('#save');btn.disabled=true;btn.textContent='Envoi…';
   try{
     const ext=scan.blob.type==='image/webp'?'webp':'png',path=`${me.id}/${crypto.randomUUID()}.${ext}`;
