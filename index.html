@@ -59,6 +59,10 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
 .big img{max-width:100%;max-height:100%;filter:drop-shadow(0 18px 16px var(--shadow));animation:float 5s ease-in-out infinite}
 .snap{width:150px;height:150px;border-radius:50%;background:var(--acc);color:var(--accfg);display:grid;place-items:center;margin:10px 0 18px;cursor:pointer;animation:pulse 2.4s ease-in-out infinite}
 .snap svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.camera-frame{width:min(88vw,420px);aspect-ratio:3/4;max-height:52vh;overflow:hidden;border-radius:24px;background:#111;display:grid;place-items:center;margin:0 0 8px}
+.camera-frame video{width:100%;height:100%;object-fit:cover}
+.camera-actions{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px}
+.camera-actions .cta{padding:13px}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--soft);border-top-color:var(--fg);animation:rot .8s linear infinite;margin-bottom:10px}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -90,10 +94,17 @@ input.txt{width:100%;padding:15px 16px;border-radius:14px;border:0;background:va
   <section class="tab" id="t-mine"><h2 id="minecount"></h2><div class="grid" id="mine"></div></section>
   <section class="tab" id="t-scan">
     <div class="step on" id="s-start">
-      <label class="snap" for="file" aria-label="Prendre une photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
-      <input type="file" id="file" accept="image/*" capture="environment" hidden>
+      <button class="snap" id="open-camera" aria-label="Ouvrir l’appareil photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <b style="font-size:20px">Photographie un objet</b>
-      <p class="hint">Pose-le sur un fond simple. Le détourage se fait sur ton téléphone.</p>
+      <p class="hint">La photo doit être prise maintenant avec l’appareil. L’import depuis la galerie n’est pas disponible.</p>
+    </div>
+    <div class="step" id="s-camera">
+      <div class="camera-frame"><video id="camera" autoplay muted playsinline aria-label="Aperçu de l’appareil photo"></video></div>
+      <p class="hint">Cadre l’objet puis prends la photo.</p>
+      <div class="camera-actions">
+        <button class="cta" id="take-photo">Prendre la photo</button>
+        <button class="cta ghost" id="close-camera">Annuler</button>
+      </div>
     </div>
     <div class="step" id="s-proc"><div class="spin"></div><b id="proctx">Détourage en cours…</b><p class="hint">La première fois, le modèle se télécharge (quelques dizaines de Mo), ensuite c'est rapide.</p></div>
     <div class="step" id="s-name">
@@ -159,7 +170,7 @@ try{if(cfgReady){const ref=new URL(cfg.SUPABASE_URL).hostname.split('.')[0];
 const sb=cfgReady?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const IMGLY='https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
 const TIERS=[null,{n:'Commun',c:'#8e8e93'},{n:'Peu commun',c:'#30b455'},{n:'Rare',c:'#0a84ff'},{n:'Épique',c:'#bf5af2'},{n:'Légendaire',c:'#ff9f0a'}];
-let me=null,profile=null,items=[],byId=new Map(),mine=[],scan=null,verdict=null;
+let me=null,profile=null,items=[],byId=new Map(),mine=[],scan=null,verdict=null,cameraStream=null;
 
 /* ---------- utilitaires ---------- */
 const pad=n=>'#'+String(n).padStart(3,'0');
@@ -178,6 +189,7 @@ $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'
 const order=['public','mine','scan','rank'];let cur='public';
 function go(t){
   const a=order.indexOf(cur),b=order.indexOf(t);
+  if(cur==='scan'&&t!=='scan'){stopCamera();if($('#s-camera').classList.contains('on'))show('s-start')}
   $$('.tab').forEach(e=>{const n=e.id.slice(2);e.classList.toggle('on',n===t);e.classList.toggle('left',order.indexOf(n)<b)});
   $$('nav button').forEach(e=>e.classList.toggle('on',e.dataset.tab===t));
   cur=t;if(t==='rank')loadRank();
@@ -328,14 +340,42 @@ Réponds uniquement en JSON : {"match_number": numéro de l'objet existant qui e
 
 /* ---------- parcours de scan ---------- */
 const show=id=>$$('.step').forEach(s=>s.classList.toggle('on',s.id===id));
-const reset=()=>{scan=null;verdict=null;$('#nm').value='';show('s-start')};
+function stopCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}
+  const video=$('#camera');if(video)video.srcObject=null;
+}
+const reset=()=>{stopCamera();scan=null;verdict=null;$('#nm').value='';show('s-start')};
 $$('[data-reset]').forEach(b=>b.onclick=reset);
-$('#file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;show('s-proc');$('#proctx').textContent='Détourage en cours…';
-  try{const blob=await cutout(f),url=URL.createObjectURL(blob);scan={blob,url,hash:await dhash(url)};$('#prev').src=url;show('s-name')}
-  catch(err){toast('Détourage impossible : '+err.message);reset()}
-  e.target.value='';
+$('#open-camera').onclick=async()=>{
+  if(!navigator.mediaDevices?.getUserMedia)return toast('Caméra indisponible. Ouvre le site en HTTPS et autorise l’accès à la caméra.');
+  const button=$('#open-camera');button.disabled=true;
+  try{
+    try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+    catch(_){cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+    if(cur!=='scan'){stopCamera();return}
+    const video=$('#camera');video.srcObject=cameraStream;show('s-camera');await video.play();
+  }catch(err){
+    stopCamera();
+    const message=err.name==='NotAllowedError'?'Autorise l’accès à la caméra dans les réglages du navigateur.':err.name==='NotFoundError'?'Aucune caméra n’a été détectée.':'Impossible d’ouvrir la caméra. Vérifie les autorisations et réessaie.';
+    toast(message);
+  }finally{button.disabled=false}
 };
+$('#close-camera').onclick=()=>{stopCamera();show('s-start')};
+async function processPhoto(photo){
+  stopCamera();show('s-proc');$('#proctx').textContent='Détourage en cours…';
+  try{const blob=await cutout(photo),url=URL.createObjectURL(blob);scan={blob,url,hash:await dhash(url)};$('#prev').src=url;show('s-name')}
+  catch(err){toast('Détourage impossible : '+err.message);reset()}
+}
+$('#take-photo').onclick=async()=>{
+  const video=$('#camera');
+  if(!cameraStream||!video.videoWidth||!video.videoHeight)return toast('La caméra n’est pas encore prête.');
+  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  const photo=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+  if(!photo)return toast('Impossible de prendre la photo. Réessaie.');
+  await processPhoto(photo);
+};
+window.addEventListener('pagehide',stopCamera);
 $('#go').onclick=async()=>{
   const name=$('#nm').value.trim();if(!name)return toast('Donne un nom à l\'objet');
   show('s-proc');$('#proctx').textContent='Analyse en cours…';
