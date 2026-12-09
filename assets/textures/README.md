@@ -15,4 +15,7 @@ dans le bloc `EMPLACEMENTS DE TEXTURES` tout en haut de `styles.css`.
 
 Réglages dans `styles.css` : `--tex-xxx` (l'image), `--tex-xxx-size` (taille de la tuile),
 `--tex-paper-o` (opacité du fond de page).
-Les fichiers actuels sont des placeholders générés automatiquement.
+
+Les six textures livrées sont des motifs originaux en PNG RGBA, transparents et répétables.
+Les dimensions des fichiers correspondent aux tailles de tuile CSS actuelles (256, 64 ou 128 px) ;
+les motifs restent volontairement discrets pour préserver la lisibilité et s'adapter au thème sombre.
