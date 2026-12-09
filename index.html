@@ -1,234 +1,281 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr" data-theme="light">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#14120e">
-  <meta name="description" content="SigmaDex — capture le monde qui t'entoure et complète ta collection.">
-  <title>SigmaDex — collectionne le quotidien</title>
-  <link rel="icon" type="image/png" href="assets/sigmadex-logo.png">
-  <link rel="preload" as="image" href="assets/sigmadex-logo.png">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/anton-latin-400-normal.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-mono-latin-700-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<div id="device">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="SigmaDex, accueil">
-      <span class="brand-mark"><img src="assets/sigmadex-logo.png" alt=""></span>
-      <span class="brand-copy">
-        <span class="brand-name">Sigma<span>Dex</span></span>
-      </span>
-    </a>
-    <div class="top-actions">
-      <button class="icon-button" id="theme" aria-label="Changer de thème" title="Changer de thème">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.3A8.5 8.5 0 0 1 8.7 3.5 8.5 8.5 0 1 0 20.5 15.3Z"/><path d="M16.5 3v4M14.5 5h4"/></svg>
-      </button>
-      <button class="profile-button" id="me" aria-label="Ouvrir mon profil" title="Mon profil"></button>
-    </div>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f2" />
+    <meta
+      name="description"
+      content="La petite épicerie du lycée : découvre les produits disponibles dans la réserve."
+    />
+    <title>La Réserve — Boutique du lycée</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="La Réserve, accueil">
+        <span class="brand-icon" aria-hidden="true">🥪</span>
+        <span
+          ><strong>la réserve</strong><small>LA BOUTIQUE DU LYCÉE</small></span
+        >
+      </a>
+      <div class="header-actions">
+        <span class="school-note"
+          ><span class="live-dot"></span> La réserve du lycée</span
+        >
+        <button
+          class="account-button"
+          id="accountButton"
+          type="button"
+          aria-label="Connexion avec Google"
+        >
+          <span id="accountLabel">Connexion</span
+          ><span class="account-avatar" id="accountAvatar">↗</span>
+        </button>
+      </div>
+    </header>
 
-  <main id="app-main">
-    <section class="tab on" id="t-public" aria-label="Pokédex public">
-      <div class="page-heading">
-        <h2>Le Dex</h2>
-      </div>
-      <div class="tools">
-        <label class="search-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input class="search" data-q="pub" type="search" placeholder="Chercher une découverte…" autocomplete="off" aria-label="Rechercher dans le Pokédex">
-        </label>
-        <div class="chips" data-f="pub" aria-label="Filtrer par rareté"></div>
-      </div>
-      <div class="section-row">
-        <h2 class="count-heading" id="pubcount"></h2>
-      </div>
-      <div class="grid" id="pub"></div>
-    </section>
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> LE PETIT SHOP DU LYCÉE</p>
+          <h1>Les bonnes choses,<br /><em>juste à côté.</em></h1>
+          <p class="hero-text">
+            Un creux entre deux cours ? Retrouve ici ce qui est dispo dans la
+            réserve, son prix et le stock du moment.
+          </p>
+          <a class="hero-link" href="#catalogue"
+            >Voir les produits <span>↓</span></a
+          >
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-sun"></div>
+          <div class="art-card art-card-back">🍪</div>
+          <div class="art-card art-card-front">🥤</div>
+          <span class="art-spark spark-one">✳</span
+          ><span class="art-spark spark-two">✳</span>
+          <span class="art-caption">PAUSE<br />BIEN MÉRITÉE</span>
+        </div>
+        <div class="hero-bottom">
+          <span>FRAIS DE LA RÉSERVE</span
+          ><span>DU BON, DU SIMPLE, DU LYCÉE <b>✳</b></span>
+        </div>
+      </section>
 
-    <section class="tab" id="t-mine" aria-label="Ma collection">
-      <div class="page-heading">
-        <h2>Ma collection</h2>
-      </div>
-      <div class="tools">
-        <label class="search-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input class="search" data-q="mine" type="search" placeholder="Chercher dans ma collection…" autocomplete="off" aria-label="Rechercher dans ma collection">
-        </label>
-        <div class="chips" data-f="mine" aria-label="Filtrer par rareté"></div>
-      </div>
-      <div class="section-row">
-        <h2 class="count-heading" id="minecount"></h2>
-      </div>
-      <div class="grid" id="mine"></div>
-    </section>
-
-    <section class="tab scan-tab" id="t-scan" aria-label="Scanner une découverte">
-      <div class="step on" id="s-start">
-        <div class="scan-intro">
-          <div class="scan-emblem" aria-hidden="true">
-            <div class="scan-emblem-inner">
-              <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            </div>
-            <span class="scan-emblem-dot"></span>
+      <section class="catalogue" id="catalogue">
+        <div class="catalogue-heading">
+          <div>
+            <p class="eyebrow">À DÉCOUVRIR</p>
+            <h2>Dans la réserve<span>.</span></h2>
           </div>
-          <h2>Scanner</h2>
-          <button class="cta scan-launch" id="open-camera" aria-label="Ouvrir l’appareil photo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            <span>Ouvrir l’appareil photo</span>
-            <span class="cta-arrow" aria-hidden="true">↗</span>
+          <button class="manage-button" id="addProduct" type="button" hidden>
+            <span>＋</span> Ajouter un produit
           </button>
         </div>
-      </div>
-
-      <div class="step camera-step" id="s-camera">
-        <div class="camera-topbar">
-          <button class="camera-close" id="close-camera" aria-label="Fermer la caméra">×</button>
-          
-        </div>
-        <div class="camera-frame">
-          <video id="camera" autoplay muted playsinline aria-label="Aperçu de l’appareil photo"></video>
-          <div class="camera-frame-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        </div>
-        <div class="camera-bottom">
-          <button class="capture-button" id="take-photo" aria-label="Prendre la photo"><span></span></button>
-          <p class="camera-footnote">Découverte publique · demande l’accord avant de photographier quelqu’un.</p>
-        </div>
-      </div>
-
-      <div class="step processing-step" id="s-proc">
-        <div class="spin"></div>
-        <b id="proctx">Détourage en cours…</b>
-      </div>
-
-      <div class="step form-step" id="s-name">
-        <div class="preview-card"><div class="big"><img id="prev" alt="Aperçu de la photo détourée"></div></div>
-        <h2>Qu’est-ce que tu as trouvé ?</h2>
-        <input class="txt" id="nm" maxlength="40" placeholder="Ex. pot de fleurs, Henri…" autocomplete="off" aria-label="Nom ou description">
-        <button class="cta" id="go">Analyser la découverte <span aria-hidden="true">→</span></button>
-        <button class="cta ghost" data-reset>Reprendre une photo</button>
-      </div>
-
-      <div class="step form-step" id="s-res">
-        <div class="preview-card result-preview"><div class="big"><img id="rimg" alt="Découverte détourée"></div></div>
-        <div id="rtxt"></div>
-        <button class="cta" id="save">Ajouter à ma collection</button>
-        <button class="cta ghost" data-reset>Annuler</button>
-      </div>
-    </section>
-
-    <section class="tab" id="t-rank" aria-label="Classement">
-      <div class="page-heading">
-        <h2>Classement</h2>
-      </div>
-      <div class="podium" id="podium"></div>
-            <div class="rows" id="rank"></div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Navigation principale">
-    <button class="on" data-tab="public" aria-label="Public">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Découvrir</span>
-    </button>
-    <button data-tab="mine" aria-label="Ma collection">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Collection</span>
-    </button>
-    <button data-tab="scan" class="nav-scan" aria-label="Scanner">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Scanner</span>
-    </button>
-    <button data-tab="rank" aria-label="Classement">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM5 5h3M16 5h3M12 13v4M8 20h8"/></svg><span>Classement</span>
-    </button>
-  </nav>
-
-  <div class="sheet detail-sheet" id="detail" role="dialog" aria-modal="true" aria-label="Détail de la découverte">
-    <button class="icon-button close" data-close aria-label="Fermer">×</button>
-    <div id="dbody"></div>
-  </div>
-
-  <div class="sheet profile-sheet" id="prof" role="dialog" aria-modal="true" aria-label="Personnalisation du profil">
-    <div class="profile-toolbar">
-      <button class="icon-button close" data-close aria-label="Fermer la personnalisation">×</button>
-      <strong class="profile-title">Profil</strong>
-    </div>
-    <div class="profile-cover" id="pbanner"></div>
-    <div class="profile-content">
-      <section class="identity-card">
-        <div class="identity-main">
-          <div class="pav" id="pav" aria-label="Photo de profil"></div>
-          <div class="identity-copy">
-            <div class="pname" id="pname"></div>
-            <div class="pbio" id="pbio"></div>
+        <div class="catalogue-tools">
+          <label class="search-box"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5" />
+              <path d="m16.5 16.5 4 4" /></svg
+            ><input
+              id="search"
+              type="search"
+              placeholder="Un petit creux ? Chercher un produit…"
+              autocomplete="off"
+          /></label>
+          <div class="catalogue-meta">
+            <span id="productCount">Chargement des produits…</span
+            ><span class="meta-divider"></span
+            ><span><i class="live-dot"></i> Stock actuel</span>
           </div>
         </div>
-        <div class="avatar-actions">
-          <button class="avatar-pick" id="avatar-pick" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            <span>Changer la photo</span>
+        <div
+          class="category-list"
+          id="categories"
+          aria-label="Filtrer par catégorie"
+        ></div>
+        <div class="product-grid" id="products" aria-live="polite"></div>
+        <div class="login-hint" id="loginHint" hidden>
+          <span>🔒</span>
+          <div>
+            <b>Connecte-toi pour accéder à la boutique</b>
+            <p>
+              Utilise ton compte Google pour voir les produits et leur stock.
+            </p>
+          </div>
+          <button id="hintLogin" type="button">
+            Connexion Google <span>↗</span>
           </button>
-          <input class="visually-hidden" id="avatar-file" type="file" accept="image/*" aria-label="Choisir une photo de profil">
-          <p id="avatar-note"></p>
-        </div>
-        <div class="stats">
-          <div class="stat"><b id="st1">0</b><small>découvertes</small></div>
-          <div class="stat"><b id="st2">0</b><small>premières</small></div>
-          <div class="stat"><b id="st3">0</b><small>rares</small></div>
         </div>
       </section>
 
-      <section class="settings-card">
-        <div class="settings-heading"><h3>Identité</h3></div>
-        <label class="lab" for="pseudo">Pseudo</label>
-        <input class="txt" id="pseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo">
-        <label class="lab" for="bio">Bio</label>
-        <textarea class="txt" id="bio" rows="2" maxlength="80" placeholder="Chasseur d’objets en série…"></textarea>
+      <section class="stock-note">
+        <span class="note-icon">✳</span>
+        <div>
+          <b>Tout est dans la réserve.</b>
+          <p>
+            Les quantités affichées sont mises à jour par l’équipe du lycée.
+          </p>
+        </div>
+        <span class="note-decoration">À BIENTÔT !</span>
       </section>
+    </main>
 
-      <section class="settings-card">
-        <div class="settings-heading"><h3>Avatar express</h3></div>
-        <div class="emojis" id="emojis"></div>
-      </section>
+    <footer>
+      <a class="footer-brand" href="#top">la réserve<span>.</span></a
+      ><span>La boutique de la vie lycéenne</span
+      ><span>Fait avec soin <b>✳</b></span>
+    </footer>
 
-      <section class="settings-card">
-        <div class="settings-heading"><h3>Ambiance</h3></div>
-        <div class="lab">Bannière de profil</div><div class="swatches" id="banners"></div>
-        <div class="lab">Couleur d’accent</div><div class="swatches" id="swatches"></div>
-      </section>
-
-      <section class="settings-card">
-        <div class="settings-heading"><h3>Affichage</h3></div>
-        <div class="seg" id="themeseg"><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div>
-      </section>
-
-      <div class="profile-savebar">
-        <button class="cta" id="psave">Enregistrer les changements <span aria-hidden="true">→</span></button>
-        <button class="cta ghost" id="logout">Se déconnecter</button>
+    <div
+      class="overlay"
+      id="loginOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="loginTitle"
+      hidden
+    >
+      <div class="dialog login-dialog">
+        <button
+          class="dialog-close"
+          data-close="loginOverlay"
+          aria-label="Fermer"
+        >
+          ×
+        </button>
+        <div class="dialog-mark">🥪</div>
+        <p class="eyebrow">BIENVENUE À LA RÉSERVE</p>
+        <h2 id="loginTitle">La pause commence ici.</h2>
+        <p class="dialog-copy" id="loginMessage">
+          Connecte-toi avec ton compte Google pour retrouver les produits
+          disponibles.
+        </p>
+        <button class="google-button" id="googleLogin" type="button">
+          <span class="google-g">G</span> Continuer avec Google
+          <span class="button-arrow">↗</span>
+        </button>
+        <div class="config-panel" id="setup" hidden>
+          <p>Pour activer la connexion, configure le projet Supabase.</p>
+          <input
+            id="setupUrl"
+            type="url"
+            placeholder="URL du projet Supabase"
+          /><input
+            id="setupKey"
+            type="text"
+            placeholder="Clé publique (anon / publishable)"
+          /><button class="primary-button" id="setupSave" type="button">
+            Enregistrer la configuration
+          </button>
+        </div>
+        <p class="login-footnote">Connexion sécurisée par Google</p>
       </div>
     </div>
-  </div>
 
-  <div class="sheet login-sheet on" id="login" role="dialog" aria-modal="true" aria-label="Connexion à SigmaDex">
-    <div class="login-card">
-      <div class="login-logo-frame"><img class="login-logo" src="assets/sigmadex-logo.png" alt="Logo SigmaDex"></div>
-      <h1>Sigma<span>Dex</span></h1>
-      <p class="login-copy" id="loginmsg"></p>
-      <button class="cta login-cta" id="glogin"><span>Continuer avec Google</span><span aria-hidden="true">↗</span></button>
-      <div id="setup">
-        <div class="login-divider"></div>
-        <input class="txt" id="setupurl" placeholder="https://xxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Adresse du projet Supabase">
-        <input class="txt" id="setupkey" placeholder="Clé anon / publishable" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clé publique Supabase">
-        <button class="cta" id="setupsave">Enregistrer la configuration</button>
-      </div>
+    <div
+      class="overlay"
+      id="productOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="formTitle"
+      hidden
+    >
+      <form class="dialog product-dialog" id="productForm">
+        <button
+          class="dialog-close"
+          type="button"
+          data-close="productOverlay"
+          aria-label="Fermer"
+        >
+          ×
+        </button>
+        <p class="eyebrow">GESTION DE LA RÉSERVE</p>
+        <h2 id="formTitle">Ajouter un produit</h2>
+        <p class="dialog-copy">
+          Renseigne les infos du produit et son stock actuel.
+        </p>
+        <input type="hidden" id="productId" />
+        <label class="field-label" for="productName">Nom du produit</label
+        ><input
+          class="field"
+          id="productName"
+          required
+          maxlength="80"
+          placeholder="Ex. Jus de pomme"
+        />
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="productPrice">Prix (€)</label
+            ><input
+              class="field"
+              id="productPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              placeholder="1,50"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="productStock">Stock</label
+            ><input
+              class="field"
+              id="productStock"
+              type="number"
+              min="0"
+              step="1"
+              required
+              placeholder="12"
+            />
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="productCategory">Catégorie</label
+            ><input
+              class="field"
+              id="productCategory"
+              maxlength="40"
+              placeholder="Boissons"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="productImage">Image (URL)</label
+            ><input
+              class="field"
+              id="productImage"
+              type="url"
+              placeholder="https://…"
+            />
+          </div>
+        </div>
+        <label class="field-label" for="productDescription"
+          >Description <span>(facultatif)</span></label
+        ><textarea
+          class="field"
+          id="productDescription"
+          rows="3"
+          maxlength="240"
+          placeholder="Un petit mot sur le produit…"
+        ></textarea>
+        <div class="form-actions">
+          <button class="delete-button" id="deleteProduct" type="button" hidden>
+            Supprimer</button
+          ><button class="primary-button" id="saveProduct" type="submit">
+            Ajouter à la boutique <span>↗</span>
+          </button>
+        </div>
+      </form>
     </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-</div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-  <script src="config.js?v=3"></script>
-  <script src="app.js"></script>
-</body>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script src="config.js?v=4"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
