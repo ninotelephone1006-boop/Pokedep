@@ -493,20 +493,7 @@ body.camera-active #s-camera { min-height: 0; height: 100%; justify-content: fle
 body.camera-active .camera-frame { width: min(100%, 660px); max-height: none; border-radius: 26px; }
 body.camera-active .camera-bottom { padding-bottom: 1px; }
 
-@media (min-width: 720px) {
-  .topbar { padding-right: max(30px, calc((100vw - 900px) / 2)); padding-left: max(30px, calc((100vw - 900px) / 2)); }
-  .tab { width: min(100%, 880px); right: auto; left: 50%; padding-right: 28px; padding-left: 28px; transform: translateX(calc(-50% + 22px)); }
-  .tab.on { transform: translateX(-50%); }
-  .tab.left { transform: translateX(calc(-50% - 22px)); }
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .dx { padding: 14px 13px 16px; border-radius: 25px; }
-  .pic { aspect-ratio: 1.08 / 1; }
-  .page-heading { margin-top: 12px; }
-  .camera-frame { max-height: min(58vh, 680px); }
-  body.camera-active #t-scan { width: 100%; left: 0; transform: none; }
-  .profile-content { padding-right: 22px; padding-left: 22px; }
-  .identity-card, .settings-card { padding: 20px; }
-}
+
 
 @media (max-width: 380px) {
   .brand-mark { width: 40px; height: 40px; }
@@ -695,7 +682,7 @@ figcaption small.tr { border: 1px solid color-mix(in srgb, var(--tc) 40%, transp
 /* --- Barre de navigation = rangée de boutons du boîtier --- */
 .bottom-nav {
   right: 0; bottom: 0; left: 0; width: 100%; gap: 6px;
-  padding: 9px max(10px, calc((100vw - 520px) / 2)) calc(env(safe-area-inset-bottom) + 9px);
+  padding: 9px 10px calc(env(safe-area-inset-bottom) + 9px);
   border: 0; border-top: 3px solid var(--shell-edge); border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, var(--shell), var(--shell-lo));
   box-shadow: 0 -6px 18px rgba(0,0,0,.25);
@@ -790,10 +777,51 @@ body.camera-active .camera-frame { border-radius: 20px; }
   .scan-privacy { display: none; }
 }
 
-/* --- Tablette / bureau : on garde la colonne centrée --- */
-@media (min-width: 720px) {
-  .tab { padding-right: var(--pad); padding-left: var(--pad); }
-  .topbar { padding-right: max(30px, calc((100vw - 900px) / 2)); padding-left: max(30px, calc((100vw - 900px) / 2)); }
-}
+
 .de-screen { max-height: 46vh; }
 @supports (height: 100dvh) { .de-screen { max-height: 46dvh; } }
+
+/* =====================================================================
+   Ordinateur : l'app s'affiche dans un boîtier de téléphone centré.
+   #device devient le « viewport » de tous les éléments fixed (grâce au
+   transform) : la mise en page est strictement celle du mobile.
+   ===================================================================== */
+#device { display: contents; }
+
+@media (min-width: 700px) {
+  body {
+    background:
+      radial-gradient(ellipse at 50% 0, rgba(217, 45, 26, .32), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(255, 224, 0, .08), transparent 50%),
+      #0c0d0d;
+  }
+  body::before { display: none; }
+  #device {
+    position: fixed;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 410px;
+    height: min(880px, calc(100vh - 40px));
+    min-height: 540px;
+    overflow: hidden;
+    border-radius: 38px;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 22px 100%,
+      var(--bg);
+    box-shadow: 0 0 0 9px #050505, 0 0 0 11px #34373a, 0 0 0 12px #0b0b0b, 0 40px 100px rgba(0, 0, 0, .7);
+    color: var(--fg);
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+    transition: background-color .25s;
+  }
+  @supports (height: 100dvh) { #device { height: min(880px, calc(100dvh - 40px)); } }
+  #device main { height: auto; inset: 0; }
+  body.camera-active #device #t-scan { height: auto; inset: 0; }
+  #device .tab { width: auto; }
+  #device .toast { max-width: 86%; }
+  #device ::-webkit-scrollbar { width: 0; height: 0; }
+  #device * { scrollbar-width: none; }
+}
