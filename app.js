@@ -11,7 +11,7 @@ const sb=cfgReady?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):
 const IMGLY='https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
 const CUTOUT_CONFIG={model:'isnet_quint8',output:{format:'image/png'}};
 let cutoutModulePromise=null,cutoutAssetsPromise=null;
-const TIERS=[null,{n:'Commun',c:'#8e8e93'},{n:'Peu commun',c:'#30b455'},{n:'Rare',c:'#0a84ff'},{n:'Épique',c:'#bf5af2'},{n:'Légendaire',c:'#ff9f0a'}];
+const TIERS=[null,{n:'Commun',c:'#6b665a'},{n:'Peu commun',c:'#3f7d3a'},{n:'Rare',c:'#0e7c86'},{n:'Épique',c:'#e2371f'},{n:'Légendaire',c:'#ffb800'}];
 let me=null,profile=null,items=[],byId=new Map(),mine=[],scan=null,verdict=null,cameraStream=null;
 
 /* ---------- utilitaires ---------- */
@@ -22,8 +22,8 @@ const lvl=i=>Math.max(1,i.base_rarity-Math.floor(Math.log2(Math.max(1,i.finders)
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
 
 /* ---------- préférences du compte (stockées sur l'appareil) ---------- */
-const ACCENTS=['#ffe000','#ff9f1c','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#ff5263'];
-const BANNERS=['linear-gradient(135deg,#20220e,#746600)','linear-gradient(135deg,#1d4ed8,#6d28d9)','linear-gradient(135deg,#08708a,#167b43)','linear-gradient(135deg,#be185d,#6b21a8)','linear-gradient(135deg,#111,#555)','linear-gradient(135deg,#9a6500,#be123c)'];
+const ACCENTS=['#ffd400','#ff7a00','#e2371f','#3fae5f','#17a2a8','#ff6f91','#b6e300','#f4efe2'];
+const BANNERS=['repeating-linear-gradient(45deg,#14120e 0 12px,#ffd400 12px 24px)','#e2371f','#14120e','repeating-linear-gradient(90deg,#e8e0c8 0 14px,#14120e 14px 17px)','#2f6f4e','radial-gradient(#14120e 24%,transparent 26%) 0 0/16px 16px,#ffd400'];
 const EMOJIS=['','🦊','🐙','👾','🚀','🎮','🌵','🍕','👻','🦄','🔥','🎧'];
 let prefs={accent:ACCENTS[0],banner:0,emoji:'',bio:''};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem('sigmadexPrefs')||localStorage.getItem('objetdexPrefs')||'{}')}}catch(_){}
@@ -42,7 +42,7 @@ function applyPrefs(){
 applyPrefs();
 
 /* ---------- thème ---------- */
-const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;$('meta[name=theme-color]').content=t==='dark'?'#8f1d10':'#d92d1a';$$('#themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;$('meta[name=theme-color]').content='#14120e';$$('#themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
 setTheme(localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $$('#themeseg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
@@ -72,21 +72,25 @@ const pass=(f,name,it)=>(!f.q||norm(name).includes(f.q))&&(!f.t||lvl(it)===f.t);
 /* ---------- affichage d'une entrée du Pokédex ---------- */
 function dex(it,name,img,i){
   const l=lvl(it),t=TIERS[l];
-  return `<figure class="dx ${l>=4?'hi':''}" style="--d:${Math.min(i,12)*45}ms;--tc:${t.c}" data-id="${it.id}" data-img="${esc(img)}" data-name="${esc(name)}">
-    <div class="dx-top"><b>${pad(it.number)}</b><i class="gem" aria-hidden="true"></i></div>
+  return `<figure class="dx t${l}" style="--d:${Math.min(i,12)*45}ms;--tc:${t.c}" data-id="${it.id}" data-img="${esc(img)}" data-name="${esc(name)}">
+    <span class="dx-no">${pad(it.number)}</span>
     <div class="pic"><img loading="lazy" src="${esc(img)}" alt="${esc(name)}"></div>
-    <figcaption><span>${esc(name)}</span>
+    <figcaption><span class="nm">${esc(name)}</span>
     <small class="tr">${t.n}</small><small class="by">par @${esc(it.discoverer||'?')}</small></figcaption></figure>`;
 }
 const meter=l=>`<div class="de-meter" role="img" aria-label="Rareté ${l} sur 5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':''}"></i>`).join('')}</div>`;
 function bindDex(root){root.querySelectorAll('.dx').forEach(f=>f.onclick=()=>{
   const it=byId.get(f.dataset.id),l=lvl(it),t=TIERS[l];
-  $('#dbody').style.setProperty('--tc',t.c);
-  $('#dbody').innerHTML=`<div class="de-top"><span>${pad(it.number)}</span><span class="de-tier">● ${t.n}</span></div>
-   <div class="de-screen"><img src="${esc(f.dataset.img)}" alt=""></div>
-   <b class="de-name">${esc(f.dataset.name)}</b>
+  const d=$('#dbody');d.style.setProperty('--tc',t.c);d.dataset.tier=l;
+  d.innerHTML=`<div class="de-head"><span class="de-no">N°${String(it.number).padStart(3,'0')}</span><span class="de-tier">${t.n}</span></div>
+   <div class="de-plate"><img src="${esc(f.dataset.img)}" alt=""></div>
+   <h3 class="de-name">${esc(f.dataset.name)}</h3>
    ${meter(l)}
-   <p class="hint de-info">Découvert à l'origine par @${esc(it.discoverer||'?')}<br>${it.finders} joueur${it.finders>1?'s':''} · ${new Date(it.created_at).toLocaleDateString('fr-FR')}</p>`;
+   <dl class="de-data">
+     <div><dt>Découvreur</dt><dd>@${esc(it.discoverer||'?')}</dd></div>
+     <div><dt>Collectionneurs</dt><dd>${it.finders}</dd></div>
+     <div><dt>Enregistré le</dt><dd>${new Date(it.created_at).toLocaleDateString('fr-FR')}</dd></div>
+   </dl>`;
   $('#detail').classList.add('on')})}
 
 /* ---------- chargement des données ---------- */
@@ -109,7 +113,7 @@ const avOf=p=>p.id===me?.id&&prefs.emoji?esc(prefs.emoji):p.avatar_url?`<img src
 async function loadRank(){
   if(!sb){$('#rank').innerHTML='<p class="empty">Supabase non configuré : renseigne l\'adresse du projet.</p>';return}
   const {data}=await sb.from('leaderboard').select('*').limit(100),L=data||[];
-  const top=L.slice(0,3),md=['🥇','🥈','🥉'],ord=[1,0,2].filter(i=>top[i]);
+  const top=L.slice(0,3),md=['1','2','3'],ord=[1,0,2].filter(i=>top[i]);
   $('#podium').innerHTML=ord.map(i=>{const p=top[i];return `<div class="pod p${i+1}" style="--d:${i*80}ms"><div class="md">${md[i]}</div><div class="av">${avOf(p)}</div><b>@${esc(p.pseudo)}</b><div class="sc">${p.score}</div></div>`}).join('');
   $('#rank').innerHTML=L.slice(3).map((p,i)=>`<div class="row ${p.id===me.id?'me':''}" style="--d:${i*40}ms">
     <div class="rk">${i+4}</div><div class="av">${avOf(p)}</div>
@@ -432,8 +436,8 @@ $('#go').onclick=async()=>{
       ?`<p class="hint">Nom rapproché avec « ${esc(baseName)} ».</p>`:'';
   $('#rimg').src=scan.url;
   $('#rtxt').innerHTML=match
-    ?`<h2 style="margin:0">${pad(match.number)}</h2><b style="font-size:24px">${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Déjà dans le Pokédex ! Découvert à l'origine par @${esc(match.discoverer||'?')}</p>${aliasNote}`
-    :`<h2 style="margin:0">#${String(items.length?Math.max(...items.map(i=>i.number))+1:1).padStart(3,'0')}</h2><b style="font-size:24px">${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Nouveau ! Tu es le premier à le découvrir.</p>${aliasNote}`;
+    ?`<h2>${pad(match.number)}</h2><b>${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Déjà dans le Pokédex ! Découvert à l'origine par @${esc(match.discoverer||'?')}</p>${aliasNote}`
+    :`<h2>#${String(items.length?Math.max(...items.map(i=>i.number))+1:1).padStart(3,'0')}</h2><b>${esc(baseName)}</b><p class="badge" style="color:${t.c}">● ${t.n}</p><p class="hint">Nouveau ! Tu es le premier à le découvrir.</p>${aliasNote}`;
   show('s-res');
 };
 $('#save').onclick=async()=>{
