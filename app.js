@@ -76,7 +76,7 @@ function dex(it,name,img,i){
     <span class="dx-no">${pad(it.number)}</span>
     <div class="pic"><img loading="lazy" src="${esc(img)}" alt="${esc(name)}"></div>
     <figcaption><span class="nm">${esc(name)}</span>
-    <small class="tr">${t.n}</small><small class="by">par @${esc(it.discoverer||'?')}</small></figcaption></figure>`;
+    <small class="tr">${t.n}</small></figcaption></figure>`;
 }
 const meter=l=>`<div class="de-meter" role="img" aria-label="Rareté ${l} sur 5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':''}"></i>`).join('')}</div>`;
 function bindDex(root){root.querySelectorAll('.dx').forEach(f=>f.onclick=()=>{
@@ -156,7 +156,7 @@ function drawProfile(){
   $('#pav').innerHTML=meAvatar();
   $('#pname').textContent='@'+($('#pseudo').value.trim().replace(/^@/,'')||profile?.pseudo||'joueur');
   $('#pbio').textContent=$('#bio').value||'Ajoute une bio ci-dessous';
-  $('#avatar-note').textContent=avatarDraftFile?'Photo prête — elle sera visible par les autres joueurs après enregistrement.':'JPG, PNG ou WebP · 12 Mo max · visible par les autres joueurs.';
+  $('#avatar-note').textContent='';
   $('#emojis').innerHTML=EMOJIS.map(e=>`<button class="em ${prefs.emoji===e?'on':''}" data-e="${e}" aria-label="${e||'Avatar du compte'}">${e||'📷'}</button>`).join('');
   $('#banners').innerHTML=BANNERS.map((b,i)=>`<button class="bn ${prefs.banner===i?'on':''}" data-b="${i}" style="background:${b}" aria-label="Bannière ${i+1}"></button>`).join('');
   $('#swatches').innerHTML=ACCENTS.map(c=>`<button class="sw ${prefs.accent===c?'on':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')

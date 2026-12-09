@@ -19,7 +19,6 @@
       <span class="brand-mark"><img src="assets/sigmadex-logo.png" alt=""></span>
       <span class="brand-copy">
         <span class="brand-name">Sigma<span>Dex</span></span>
-        <span class="brand-tagline">SCAN · COLLECT · LEVEL UP</span>
       </span>
     </a>
     <div class="top-actions">
@@ -33,9 +32,7 @@
   <main id="app-main">
     <section class="tab on" id="t-public" aria-label="Pokédex public">
       <div class="page-heading">
-        <div class="eyebrow"><span class="status-dot"></span> LE MONDE ENTIER, À COLLECTIONNER</div>
-        <h2>Chaque objet a son histoire.</h2>
-        <p>Pars à la chasse aux petites merveilles du quotidien.</p>
+        <h2>Le Dex</h2>
       </div>
       <div class="tools">
         <label class="search-wrap">
@@ -46,16 +43,13 @@
       </div>
       <div class="section-row">
         <h2 class="count-heading" id="pubcount"></h2>
-        <span class="section-mark">DEX PUBLIC</span>
       </div>
       <div class="grid" id="pub"></div>
     </section>
 
     <section class="tab" id="t-mine" aria-label="Ma collection">
       <div class="page-heading">
-        <div class="eyebrow"><span class="status-dot"></span> TON INVENTAIRE</div>
-        <h2>Les trouvailles sont à toi.</h2>
-        <p>Chaque scan ajoute un souvenir à ta collection.</p>
+        <h2>Ma collection</h2>
       </div>
       <div class="tools">
         <label class="search-wrap">
@@ -66,7 +60,6 @@
       </div>
       <div class="section-row">
         <h2 class="count-heading" id="minecount"></h2>
-        <span class="section-mark">MES DÉCOUVERTES</span>
       </div>
       <div class="grid" id="mine"></div>
     </section>
@@ -80,32 +73,25 @@
             </div>
             <span class="scan-emblem-dot"></span>
           </div>
-          <div class="eyebrow">MODE SCAN · SIGMADEX</div>
-          <h2>Le prochain objet rare est juste là.</h2>
-          <p class="hint">Pointe la caméra vers un objet ou une personne et ajoute une nouvelle découverte au Dex.</p>
+          <h2>Scanner</h2>
           <button class="cta scan-launch" id="open-camera" aria-label="Ouvrir l’appareil photo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
             <span>Ouvrir l’appareil photo</span>
             <span class="cta-arrow" aria-hidden="true">↗</span>
           </button>
-          <p class="scan-privacy">Pas d’import depuis la galerie · Demande l’accord avant de photographier quelqu’un.</p>
         </div>
       </div>
 
       <div class="step camera-step" id="s-camera">
         <div class="camera-topbar">
           <button class="camera-close" id="close-camera" aria-label="Fermer la caméra">×</button>
-          <div class="camera-title"><strong>Appareil photo</strong><span id="camera-status">PRÊT À SCANNER</span></div>
-          <span class="camera-live"><i></i> LIVE</span>
+          
         </div>
         <div class="camera-frame">
           <video id="camera" autoplay muted playsinline aria-label="Aperçu de l’appareil photo"></video>
           <div class="camera-frame-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="camera-overlay-label"><span class="status-dot"></span> PLACE TON SUJET DANS LE CADRE</div>
-          <div class="camera-focus" aria-hidden="true">+</div>
         </div>
         <div class="camera-bottom">
-          <p class="camera-tip">Rapproche-toi pour un meilleur scan.</p>
           <button class="capture-button" id="take-photo" aria-label="Prendre la photo"><span></span></button>
           <p class="camera-footnote">Découverte publique · demande l’accord avant de photographier quelqu’un.</p>
         </div>
@@ -113,14 +99,11 @@
 
       <div class="step processing-step" id="s-proc">
         <div class="spin"></div>
-        <span class="eyebrow">UN INSTANT</span>
         <b id="proctx">Détourage en cours…</b>
-        <p class="hint">Le modèle se prépare pendant le cadrage. Au premier usage, son téléchargement peut prendre un peu de temps.</p>
       </div>
 
       <div class="step form-step" id="s-name">
-        <div class="preview-card"><div class="big"><img id="prev" alt="Aperçu de la photo détourée"></div><span class="preview-tag">PRÊT À IDENTIFIER</span></div>
-        <div class="eyebrow">UNE NOUVELLE ENTRÉE</div>
+        <div class="preview-card"><div class="big"><img id="prev" alt="Aperçu de la photo détourée"></div></div>
         <h2>Qu’est-ce que tu as trouvé ?</h2>
         <input class="txt" id="nm" maxlength="40" placeholder="Ex. pot de fleurs, Henri…" autocomplete="off" aria-label="Nom ou description">
         <button class="cta" id="go">Analyser la découverte <span aria-hidden="true">→</span></button>
@@ -128,7 +111,7 @@
       </div>
 
       <div class="step form-step" id="s-res">
-        <div class="preview-card result-preview"><div class="big"><img id="rimg" alt="Découverte détourée"></div><span class="preview-tag">SCAN TERMINÉ</span></div>
+        <div class="preview-card result-preview"><div class="big"><img id="rimg" alt="Découverte détourée"></div></div>
         <div id="rtxt"></div>
         <button class="cta" id="save">Ajouter à ma collection</button>
         <button class="cta ghost" data-reset>Annuler</button>
@@ -137,13 +120,10 @@
 
     <section class="tab" id="t-rank" aria-label="Classement">
       <div class="page-heading">
-        <div class="eyebrow"><span class="status-dot"></span> HALL OF FAME</div>
-        <h2>Les meilleurs chasseurs.</h2>
-        <p>Les Sigma Explorers les plus actifs du Dex.</p>
+        <h2>Classement</h2>
       </div>
       <div class="podium" id="podium"></div>
-      <div class="section-row"><h2 class="count-heading">Classement général</h2><span class="section-mark">TOP EXPLORATEURS</span></div>
-      <div class="rows" id="rank"></div>
+            <div class="rows" id="rank"></div>
     </section>
   </main>
 
@@ -170,15 +150,9 @@
   <div class="sheet profile-sheet" id="prof" role="dialog" aria-modal="true" aria-label="Personnalisation du profil">
     <div class="profile-toolbar">
       <button class="icon-button close" data-close aria-label="Fermer la personnalisation">×</button>
-      <div class="profile-toolbar-copy"><span>TON ESPACE</span><strong>Personnalisation</strong></div>
-      <span class="toolbar-pill">SIGMA ID</span>
+      <strong class="profile-title">Profil</strong>
     </div>
-    <div class="profile-cover" id="pbanner">
-      <span class="cover-label">PLAYER CARD · 01</span>
-      <span class="cover-spark" aria-hidden="true">✦</span>
-      <strong>Ton profil,<br>ton univers.</strong>
-      <span class="cover-foot">CUSTOMISE TON SIGMADEX</span>
-    </div>
+    <div class="profile-cover" id="pbanner"></div>
     <div class="profile-content">
       <section class="identity-card">
         <div class="identity-main">
@@ -194,7 +168,7 @@
             <span>Changer la photo</span>
           </button>
           <input class="visually-hidden" id="avatar-file" type="file" accept="image/*" aria-label="Choisir une photo de profil">
-          <p id="avatar-note">Photo visible par les autres joueurs · 12 Mo maximum.</p>
+          <p id="avatar-note"></p>
         </div>
         <div class="stats">
           <div class="stat"><b id="st1">0</b><small>découvertes</small></div>
@@ -204,7 +178,7 @@
       </section>
 
       <section class="settings-card">
-        <div class="settings-heading"><span>01</span><div><h3>Identité</h3><p>Fais en sorte qu’on te reconnaisse.</p></div></div>
+        <div class="settings-heading"><h3>Identité</h3></div>
         <label class="lab" for="pseudo">Pseudo</label>
         <input class="txt" id="pseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo">
         <label class="lab" for="bio">Bio</label>
@@ -212,18 +186,18 @@
       </section>
 
       <section class="settings-card">
-        <div class="settings-heading"><span>02</span><div><h3>Avatar express</h3><p>Une icône rapide, si tu préfères.</p></div></div>
+        <div class="settings-heading"><h3>Avatar express</h3></div>
         <div class="emojis" id="emojis"></div>
       </section>
 
       <section class="settings-card">
-        <div class="settings-heading"><span>03</span><div><h3>Ambiance</h3><p>Choisis la couleur de ta carte.</p></div></div>
+        <div class="settings-heading"><h3>Ambiance</h3></div>
         <div class="lab">Bannière de profil</div><div class="swatches" id="banners"></div>
         <div class="lab">Couleur d’accent</div><div class="swatches" id="swatches"></div>
       </section>
 
       <section class="settings-card">
-        <div class="settings-heading"><span>04</span><div><h3>Affichage</h3><p>Clair ou sombre, à toi de voir.</p></div></div>
+        <div class="settings-heading"><h3>Affichage</h3></div>
         <div class="seg" id="themeseg"><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div>
       </section>
 
@@ -237,16 +211,14 @@
   <div class="sheet login-sheet on" id="login" role="dialog" aria-modal="true" aria-label="Connexion à SigmaDex">
     <div class="login-card">
       <div class="login-logo-frame"><img class="login-logo" src="assets/sigmadex-logo.png" alt="Logo SigmaDex"></div>
-      <div class="eyebrow">SCAN · COLLECT · LEVEL UP</div>
       <h1>Sigma<span>Dex</span></h1>
-      <p class="login-copy" id="loginmsg">Scanne ce qui t’entoure et collectionne le monde qui t’entoure.</p>
+      <p class="login-copy" id="loginmsg"></p>
       <button class="cta login-cta" id="glogin"><span>Continuer avec Google</span><span aria-hidden="true">↗</span></button>
       <div id="setup">
-        <div class="login-divider"><span>CONFIGURATION DU COMPTE</span></div>
+        <div class="login-divider"></div>
         <input class="txt" id="setupurl" placeholder="https://xxxxx.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Adresse du projet Supabase">
         <input class="txt" id="setupkey" placeholder="Clé anon / publishable" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clé publique Supabase">
         <button class="cta" id="setupsave">Enregistrer la configuration</button>
-        <p class="hint setup-hint">Adresse du projet et clé publique : Supabase → Project Settings → API.</p>
       </div>
     </div>
   </div>
