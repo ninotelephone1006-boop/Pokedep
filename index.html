@@ -29,6 +29,9 @@
         <span class="school-note"
           ><span class="live-dot"></span> La réserve du lycée</span
         >
+        <button class="header-manage" id="manageButton" type="button" hidden>
+          <span>⚙</span> Gestion
+        </button>
         <button
           class="account-button"
           id="accountButton"
@@ -180,6 +183,203 @@
 
     <div
       class="overlay"
+      id="manageOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manageTitle"
+      hidden
+    >
+      <div class="dialog manage-dialog">
+        <button
+          class="dialog-close"
+          type="button"
+          data-close="manageOverlay"
+          aria-label="Fermer"
+        >
+          ×
+        </button>
+        <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
+        <h2 id="manageTitle">Gestion de la réserve</h2>
+        <p class="dialog-copy">
+          Ajoute, modifie et supprime les produits, et configure la boutique
+          comme tu le souhaites.
+        </p>
+
+        <div class="manage-tabs" role="tablist">
+          <button
+            class="manage-tab active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="manageProducts"
+            data-manage-tab="products"
+          >
+            Produits
+          </button>
+          <button
+            class="manage-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="manageCategories"
+            data-manage-tab="categories"
+          >
+            Catégories
+          </button>
+          <button
+            class="manage-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="manageSettings"
+            data-manage-tab="settings"
+          >
+            Réglages
+          </button>
+          <button
+            class="manage-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="manageTeam"
+            data-manage-tab="team"
+          >
+            Équipe
+          </button>
+        </div>
+
+        <section class="manage-panel" role="tabpanel" id="manageProducts">
+          <div class="manage-toolbar">
+            <input
+              class="field"
+              id="manageSearch"
+              type="search"
+              placeholder="Chercher un produit…"
+              autocomplete="off"
+            />
+            <button class="primary-button" id="manageAdd" type="button">
+              <span>＋</span> Ajouter
+            </button>
+          </div>
+          <p class="manage-stats" id="manageStats"></p>
+          <div class="manage-list" id="manageList"></div>
+        </section>
+
+        <section class="manage-panel" role="tabpanel" id="manageCategories" hidden>
+          <p class="panel-copy">
+            Les catégories proposées servent d’étiquettes au moment d’ajouter un
+            produit. Renommer une catégorie la met à jour partout.
+          </p>
+          <div class="manage-toolbar">
+            <input
+              class="field"
+              id="manageCategoryInput"
+              type="text"
+              maxlength="40"
+              placeholder="Nouvelle catégorie…"
+            />
+            <button
+              class="primary-button"
+              id="manageCategoryAdd"
+              type="button"
+            >
+              <span>＋</span> Ajouter
+            </button>
+          </div>
+          <div class="manage-list" id="manageCategoryList"></div>
+        </section>
+
+        <section class="manage-panel" role="tabpanel" id="manageSettings" hidden>
+          <p class="panel-copy">
+            Ces réglages s’appliquent immédiatement à tout le site, pour tous les
+            élèves.
+          </p>
+          <form class="settings-form" id="settingsForm">
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="settingName">Nom de la boutique</label
+                ><input
+                  class="field"
+                  id="settingName"
+                  maxlength="60"
+                  required
+                  placeholder="la réserve"
+                />
+              </div>
+              <div>
+                <label class="field-label" for="settingSubtitle"
+                  >Sous-titre de l’en-tête</label
+                ><input
+                  class="field"
+                  id="settingSubtitle"
+                  maxlength="60"
+                  placeholder="LA BOUTIQUE DU LYCÉE"
+                />
+              </div>
+            </div>
+            <label class="field-label" for="settingHeroText"
+              >Texte d’accueil</label
+            ><textarea
+              class="field"
+              id="settingHeroText"
+              rows="2"
+              maxlength="300"
+            ></textarea>
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="settingLowStock"
+                  >Seuil de stock bas</label
+                ><input
+                  class="field"
+                  id="settingLowStock"
+                  type="number"
+                  min="0"
+                  step="1"
+                />
+              </div>
+              <div class="settings-toggles">
+                <label class="switch-field" for="settingBadges"
+                  ><input type="checkbox" id="settingBadges" />
+                  Afficher les badges de stock</label
+                >
+                <label class="switch-field" for="settingDescriptions"
+                  ><input type="checkbox" id="settingDescriptions" />
+                  Afficher les descriptions</label
+                >
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">
+                Enregistrer les réglages <span>↗</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="manage-panel" role="tabpanel" id="manageTeam" hidden>
+          <p class="panel-copy">
+            Seuls ces comptes Google voient le menu Gestion. La liste est
+            appliquée par Supabase, pas seulement par le site.
+          </p>
+          <form class="manage-toolbar" id="teamForm">
+            <input
+              class="field"
+              id="teamEmail"
+              type="email"
+              required
+              placeholder="elève@exemple.fr"
+            />
+            <button class="primary-button" type="submit">
+              <span>＋</span> Ajouter
+            </button>
+          </form>
+          <div class="team-list" id="teamList"></div>
+        </section>
+      </div>
+    </div>
+
+    <div
+      class="overlay"
       id="productOverlay"
       role="dialog"
       aria-modal="true"
@@ -241,9 +441,10 @@
             ><input
               class="field"
               id="productCategory"
+              list="categoryOptions"
               maxlength="40"
               placeholder="Boissons"
-            />
+            /><datalist id="categoryOptions"></datalist>
           </div>
           <div>
             <label class="field-label" for="productImage">Image (URL)</label
@@ -253,6 +454,25 @@
               type="url"
               placeholder="https://…"
             />
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="productEmoji"
+              >Icône <span>(si pas d’image)</span></label
+            ><input
+              class="field"
+              id="productEmoji"
+              maxlength="12"
+              placeholder="🥤"
+            />
+          </div>
+          <div>
+            <label class="field-label">Visibilité</label>
+            <label class="switch-field" for="productVisible"
+              ><input type="checkbox" id="productVisible" checked />
+              Visible dans le catalogue</label
+            >
           </div>
         </div>
         <label class="field-label" for="productDescription"
