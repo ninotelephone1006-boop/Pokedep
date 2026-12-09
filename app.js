@@ -42,7 +42,7 @@ function applyPrefs(){
 applyPrefs();
 
 /* ---------- thème ---------- */
-const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;$('meta[name=theme-color]').content=t==='dark'?'#090a0b':'#f4f3ed';$$('#themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;$('meta[name=theme-color]').content=t==='dark'?'#8f1d10':'#d92d1a';$$('#themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
 setTheme(localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $$('#themeseg button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
@@ -73,16 +73,20 @@ const pass=(f,name,it)=>(!f.q||norm(name).includes(f.q))&&(!f.t||lvl(it)===f.t);
 function dex(it,name,img,i){
   const l=lvl(it),t=TIERS[l];
   return `<figure class="dx ${l>=4?'hi':''}" style="--d:${Math.min(i,12)*45}ms;--tc:${t.c}" data-id="${it.id}" data-img="${esc(img)}" data-name="${esc(name)}">
+    <div class="dx-top"><b>${pad(it.number)}</b><i class="gem" aria-hidden="true"></i></div>
     <div class="pic"><img loading="lazy" src="${esc(img)}" alt="${esc(name)}"></div>
-    <figcaption><b>${pad(it.number)}</b><span>${esc(name)}</span>
-    <small class="tr">${t.n}</small><small>par @${esc(it.discoverer||'?')}</small></figcaption></figure>`;
+    <figcaption><span>${esc(name)}</span>
+    <small class="tr">${t.n}</small><small class="by">par @${esc(it.discoverer||'?')}</small></figcaption></figure>`;
 }
+const meter=l=>`<div class="de-meter" role="img" aria-label="Rareté ${l} sur 5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':''}"></i>`).join('')}</div>`;
 function bindDex(root){root.querySelectorAll('.dx').forEach(f=>f.onclick=()=>{
-  const it=byId.get(f.dataset.id),t=TIERS[lvl(it)];
-  $('#dbody').innerHTML=`<div class="big" style="width:min(80vw,360px)"><img src="${esc(f.dataset.img)}" alt=""></div>
-   <h2 style="margin:14px 0 2px">${pad(it.number)}</h2><b style="font-size:28px;letter-spacing:-.03em">${esc(f.dataset.name)}</b>
-   <p class="badge" style="color:${t.c}">● ${t.n}</p>
-   <p class="hint" style="margin:8px auto 0">Découvert à l'origine par @${esc(it.discoverer||'?')}<br>${it.finders} joueur${it.finders>1?'s':''} · ${new Date(it.created_at).toLocaleDateString('fr-FR')}</p>`;
+  const it=byId.get(f.dataset.id),l=lvl(it),t=TIERS[l];
+  $('#dbody').style.setProperty('--tc',t.c);
+  $('#dbody').innerHTML=`<div class="de-top"><span>${pad(it.number)}</span><span class="de-tier">● ${t.n}</span></div>
+   <div class="de-screen"><img src="${esc(f.dataset.img)}" alt=""></div>
+   <b class="de-name">${esc(f.dataset.name)}</b>
+   ${meter(l)}
+   <p class="hint de-info">Découvert à l'origine par @${esc(it.discoverer||'?')}<br>${it.finders} joueur${it.finders>1?'s':''} · ${new Date(it.created_at).toLocaleDateString('fr-FR')}</p>`;
   $('#detail').classList.add('on')})}
 
 /* ---------- chargement des données ---------- */

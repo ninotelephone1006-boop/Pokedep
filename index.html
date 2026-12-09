@@ -2,8 +2,8 @@
 <html lang="fr" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f4ed">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#d92d1a">
   <meta name="description" content="SigmaDex — capture le monde qui t'entoure et complète ta collection.">
   <title>SigmaDex — collectionne le quotidien</title>
   <link rel="icon" type="image/png" href="assets/sigmadex-logo.png">
@@ -16,7 +16,7 @@
       <span class="brand-mark"><img src="assets/sigmadex-logo.png" alt=""></span>
       <span class="brand-copy">
         <span class="brand-name">Sigma<span>Dex</span></span>
-        <span class="brand-tagline">SCAN · COLLECT · LEVEL UP</span>
+        <span class="brand-sub"><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-tagline">SCAN · COLLECT · LEVEL UP</span></span>
       </span>
     </a>
     <div class="top-actions">
@@ -151,7 +151,7 @@
     <button data-tab="mine" aria-label="Ma collection">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Collection</span>
     </button>
-    <button data-tab="scan" aria-label="Scanner">
+    <button data-tab="scan" class="nav-scan" aria-label="Scanner">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Scanner</span>
     </button>
     <button data-tab="rank" aria-label="Classement">
